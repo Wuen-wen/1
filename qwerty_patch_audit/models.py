@@ -126,6 +126,8 @@ class CoverageResult(QwertyModel):
     counterexample: Dict[str, Any] = field(default_factory=dict)
     modeled_guards: int = 0
     unmodeled_guards: int = 0
+    pre_patch_satisfiable: bool = True
+    differential_checked: bool = False
     notes: List[str] = field(default_factory=list)
 
 

@@ -59,3 +59,41 @@ class QwertyCoverageVerifier:
             unmodeled_guards=unmodeled,
             notes=notes,
         )
+
+    def verify_differential(
+        self, advisory: Advisory, guards: Sequence[GuardCondition]
+    ) -> CoverageResult:
+        """Negative control (pre-patch) + positive control (post-patch) verification.
+
+        The pre-patch version is modeled with no newly added guards. A well-formed
+        trigger family must be satisfiable before the fix; otherwise the result is
+        inconclusive rather than falsely claiming coverage.
+        """
+        result = self.verify(advisory, guards)
+        family = result.trigger_family
+        trigger = self.model.trigger(family)
+        pre_sat, pre_model = self.model.solve(trigger)
+        result.pre_patch_satisfiable = pre_sat
+        result.differential_checked = True
+        if not pre_sat:
+            result.verdict = "INCONCLUSIVE"
+            result.patch_effect = "INCONCLUSIVE"
+            result.notes.append("negative control failed: trigger unsatisfiable before patch")
+            return result
+
+        if result.verdict == "COVERED" and result.modeled_guards > 0:
+            result.notes.append(
+                "differential OK: pre-patch trigger satisfiable, post-patch blocked"
+            )
+        elif result.verdict == "UNCOVERED":
+            result.notes.append(
+                "differential: residual counterexample exists after patch" +
+                (f" (e.g. size/state={ {k: v for k, v in result.counterexample.items() if k in ('size', 'limit', 'has_traversal', 'outside_root', 'escaped', 'unsafe_loader')} })"
+                 if result.counterexample else "")
+            )
+        elif result.verdict == "PARTIAL_COVERED":
+            result.notes.append("negative control sat; positive control partial due to unmodeled guards")
+        else:
+            result.notes.append("negative control sat; no analyzable guard in added lines")
+        _ = pre_model
+        return result
