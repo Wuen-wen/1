@@ -1,0 +1,25 @@
+From 53514b158b743678d8993638be5920cd09ccc35c Mon Sep 17 00:00:00 2001
+From: Ask Solem <ask@celeryproject.org>
+Date: Thu, 24 Nov 2011 18:18:08 +0000
+Subject: [PATCH] Root warning should use getuid not geteuid
+
+---
+ celery/apps/worker.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/celery/apps/worker.py b/celery/apps/worker.py
+index e0b9ea36e0b..162da3f2d36 100644
+--- a/celery/apps/worker.py
++++ b/celery/apps/worker.py
+@@ -130,9 +130,9 @@ def run(self):
+         self.worker_init()
+         self.redirect_stdouts_to_logger()
+ 
+-        if getattr(os, "geteuid", None) and os.geteuid() == 0:
++        if getattr(os, "getuid", None) and os.getuid() == 0:
+             warnings.warn(
+-                "Running celeryd with superuser privileges is not encouraged!")
++                "Running celeryd with superuser privileges is discouraged!")
+ 
+         if self.discard:
+             self.purge_messages()

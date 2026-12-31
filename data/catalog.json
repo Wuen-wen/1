@@ -1,0 +1,702 @@
+{
+  "source": "https://api.osv.dev/v1",
+  "packages": [
+    "jinja2",
+    "werkzeug",
+    "requests",
+    "urllib3",
+    "pyyaml",
+    "pillow",
+    "django",
+    "flask",
+    "aiohttp",
+    "cryptography",
+    "tornado",
+    "starlette",
+    "lxml",
+    "setuptools",
+    "paramiko",
+    "httpx",
+    "sqlalchemy",
+    "celery"
+  ],
+  "count": 35,
+  "advisories": [
+    {
+      "id": "GHSA-cpwx-vrp4-4pq7",
+      "package": "jinja2",
+      "summary": "Jinja2 vulnerable to sandbox breakout through attr filter selecting format method",
+      "details": "An oversight in how the Jinja sandboxed environment interacts with the `|attr` filter allows an attacker that controls the content of a template to execute arbitrary Python code.\n\nTo exploit the vulnerability, an attacker needs to control the content of a template. Whether that is the case depends on the type of application using Jinja. This vulnerability impacts users of applications which execute untrusted templates.\n\nJinja's sandbox does catch calls to `str.format` and ensures they don't escape the sandbox. However, it's possible to use the `|attr` filter to get a reference to a string's plain format method, bypassing the sandbox. After the fix, the `|attr` filter no longer bypasses the environment's attribute lookup.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2025-27516"
+      ],
+      "fixed_versions": [
+        "3.1.6"
+      ],
+      "severity": "MODERATE",
+      "published": "2025-03-05T20:40:14Z",
+      "repo": "pallets/jinja",
+      "commit": "90457bbf33b8662926ae65cdde4c4c32e756e403",
+      "source_url": "https://github.com/pallets/jinja/commit/90457bbf33b8662926ae65cdde4c4c32e756e403",
+      "patch_subject": "ATCH] attr filter uses env.getattr"
+    },
+    {
+      "id": "GHSA-fqh9-2qgg-h84h",
+      "package": "jinja2",
+      "summary": "Insecure Temporary File in Jinja2",
+      "details": "FileSystemBytecodeCache in Jinja2 prior to version 2.7.2 does not properly create temporary directories, which allows local users to gain privileges by pre-creating a temporary directory with a user's uid. NOTE: this vulnerability exists because of an incomplete fix for CVE-2014-1402.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2014-0012"
+      ],
+      "fixed_versions": [
+        "2.7.2"
+      ],
+      "severity": "MODERATE",
+      "published": "2022-05-17T04:01:00Z",
+      "repo": "mitsuhiko/jinja2",
+      "commit": "acb672b6a179567632e032f547582f30fa2f4aa7",
+      "source_url": "https://github.com/mitsuhiko/jinja2/commit/acb672b6a179567632e032f547582f30fa2f4aa7",
+      "patch_subject": "ATCH] Fixed a security issue with temporary files on the filesystem"
+    },
+    {
+      "id": "GHSA-29vq-49wr-vm6x",
+      "package": "werkzeug",
+      "summary": " Werkzeug safe_join() allows Windows special device names",
+      "details": "Werkzeug's `safe_join` function allows Windows device names as filenames if when preceded by other path segments.\n\nThis was previously reported as https://github.com/pallets/werkzeug/security/advisories/GHSA-hgf8-39gv-g3f2, but the added filtering failed to account for the fact that `safe_join` accepts paths with multiple segments, such as `example/NUL`.\n\n`send_from_directory` uses `safe_join` to safely serve files at user-specified paths under a directory. If the application is running on Windows, and the requested path ends with a special device name, the file will be opened successfully, but reading will hang indefinitely.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2026-27199"
+      ],
+      "fixed_versions": [
+        "3.1.6"
+      ],
+      "severity": "MODERATE",
+      "published": "2026-02-19T20:32:45Z",
+      "repo": "pallets/werkzeug",
+      "commit": "f407712fdc60a09c2b3f4fe7db557703e5d9338d",
+      "source_url": "https://github.com/pallets/werkzeug/commit/f407712fdc60a09c2b3f4fe7db557703e5d9338d",
+      "patch_subject": "ATCH] safe_join prevents Windows special device names in"
+    },
+    {
+      "id": "GHSA-2g68-c3qc-8985",
+      "package": "werkzeug",
+      "summary": "Werkzeug debugger vulnerable to remote execution when interacting with attacker controlled domain",
+      "details": "The debugger in affected versions of Werkzeug can allow an attacker to execute code on a developer's machine under some circumstances. This requires the attacker to get the developer to interact with a domain and subdomain they control, and enter the debugger PIN, but if they are successful it allows access to the debugger even if it is only running on localhost. This also requires the attacker to guess a URL in the developer's application that will trigger the debugger.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2024-34069"
+      ],
+      "fixed_versions": [
+        "3.0.3"
+      ],
+      "severity": "HIGH",
+      "published": "2024-05-06T14:21:27Z",
+      "repo": "pallets/werkzeug",
+      "commit": "3386395b24c7371db11a5b8eaac0c91da5362692",
+      "source_url": "https://github.com/pallets/werkzeug/commit/3386395b24c7371db11a5b8eaac0c91da5362692",
+      "patch_subject": "ATCH 1/2] restrict debugger trusted hosts"
+    },
+    {
+      "id": "GHSA-9hjg-9r4m-mvj7",
+      "package": "requests",
+      "summary": "Requests vulnerable to .netrc credentials leak via malicious URLs",
+      "details": "### Impact\n\nDue to a URL parsing issue, Requests releases prior to 2.32.4 may leak .netrc credentials to third parties for specific maliciously-crafted URLs.\n\n### Workarounds\nFor older versions of Requests, use of the .netrc file can be disabled with `trust_env=False` on your Requests Session ([docs](https://requests.readthedocs.io/en/latest/api/#requests.Session.trust_env)).\n\n### References\nhttps://github.com/psf/requests/pull/6965\nhttps://seclists.org/fulldisclosure/2025/Jun/2",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2024-47081"
+      ],
+      "fixed_versions": [
+        "2.32.4"
+      ],
+      "severity": "MODERATE",
+      "published": "2025-06-09T19:06:08Z",
+      "repo": "psf/requests",
+      "commit": "96ba401c1296ab1dda74a2365ef36d88f7d144ef",
+      "source_url": "https://github.com/psf/requests/commit/96ba401c1296ab1dda74a2365ef36d88f7d144ef",
+      "patch_subject": "ATCH] Only use hostname to do netrc lookup instead of netloc"
+    },
+    {
+      "id": "GHSA-9wx4-h78v-vm56",
+      "package": "requests",
+      "summary": "Requests `Session` object does not verify requests after making first request with verify=False",
+      "details": "When using a `requests.Session`, if the first request to a given origin is made with `verify=False`, TLS certificate verification may remain disabled for all subsequent requests to that origin, even if `verify=True` is explicitly specified later.\n\nThis occurs because the underlying connection is reused from the session's connection pool, causing the initial TLS verification setting to persist for the lifetime of the pooled connection. As a result, applications may unintentionally send requests without certificate verification, leading to potential man-in-the-middle attacks and compromised confidentiality or integrity.\n\nThis behavior affects versions of `requests` prior to 2.32.0.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2024-35195"
+      ],
+      "fixed_versions": [
+        "2.32.0"
+      ],
+      "severity": "MODERATE",
+      "published": "2024-05-20T20:15:00Z",
+      "repo": "psf/requests",
+      "commit": "a58d7f2ffb4d00b46dca2d70a3932a0b37e22fac",
+      "source_url": "https://github.com/psf/requests/commit/a58d7f2ffb4d00b46dca2d70a3932a0b37e22fac",
+      "patch_subject": "ATCH] Use TLS settings in selecting connection pool"
+    },
+    {
+      "id": "GHSA-2xpw-w6gg-jr37",
+      "package": "urllib3",
+      "summary": "urllib3 streaming API improperly handles highly compressed data",
+      "details": "### Impact\n\nurllib3's [streaming API](https://urllib3.readthedocs.io/en/2.5.0/advanced-usage.html#streaming-and-i-o) is designed for the efficient handling of large HTTP responses by reading the content in chunks, rather than loading the entire response body into memory at once.\n\nWhen streaming a compressed response, urllib3 can perform decoding or decompression based on the HTTP `Content-Encoding` header (e.g., `gzip`, `deflate`, `br`, or `zstd`). The library must read compressed data from the network and decompress it until the requested chunk size is met. Any resulting decompressed data that exceeds the requested amount is held in an internal buffer for the next read operation.\n\nThe decompression logic could cause urllib3 to fully decode a small amount of highly compressed data in a single operation. This can result in excessive resource consumption (high CPU usage and massive memory allocation for the decompressed data; CWE-409) on the client side, even if the application only requested a small chunk of data.\n\n\n### Affected usages\n\nApplications and libraries using urllib3 version 2.5.0 and earlier to stream large compressed responses or content from untrusted sources.\n\n`stream()`, `read(amt=256)`, `read1(amt=256)`, `read_chunked(amt=256)`, `readinto(b)` are examples of `urllib3.HTTPResponse` method calls using the affected logic unless decoding is disabled explicitly.\n\n\n### Remediation\n\nUpgrade to at least urllib3 v2.6.0 in which the library avoids decompressing data that exceeds the requested amount.\n\nIf your environment contains a package facilitating the Brotli encoding, upgrade to at least Brotli 1.2.0 or brotlicffi 1.2.0.0 too. These versions are enforced by the `urllib3[brotli]` extra in the patched versions of urllib3.\n\n\n### Credits\n\nThe issue was reported by @Cycloctane.\nSupplemental information was provided by @stamparm during a security audit performed by [7ASecurity](https://7asecurity.com/) and facilitated by [OSTIF](https://ostif.org/).",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2025-66471"
+      ],
+      "fixed_versions": [
+        "2.6.0"
+      ],
+      "severity": "HIGH",
+      "published": "2025-12-05T18:15:54Z",
+      "repo": "urllib3/urllib3",
+      "commit": "c19571de34c47de3a766541b041637ba5f716ed7",
+      "source_url": "https://github.com/urllib3/urllib3/commit/c19571de34c47de3a766541b041637ba5f716ed7",
+      "patch_subject": "ATCH] Merge commit from fork"
+    },
+    {
+      "id": "GHSA-34jh-p97f-mpxf",
+      "package": "urllib3",
+      "summary": "urllib3's Proxy-Authorization request header isn't stripped during cross-origin redirects",
+      "details": "When using urllib3's proxy support with `ProxyManager`, the `Proxy-Authorization` header is only sent to the configured proxy, as expected.\n\nHowever, when sending HTTP requests *without* using urllib3's proxy support, it's possible to accidentally configure the `Proxy-Authorization` header even though it won't have any effect as the request is not using a forwarding proxy or a tunneling proxy. In those cases, urllib3 doesn't treat the `Proxy-Authorization` HTTP header as one carrying authentication material and thus doesn't strip the header on cross-origin redirects.\n\nBecause this is a highly unlikely scenario, we believe the severity of this vulnerability is low for almost all users. Out of an abundance of caution urllib3 will automatically strip the `Proxy-Authorization` header during cross-origin redirects to avoid the small chance that users are doing this on accident.\n\nUsers should use urllib3's proxy support or disable automatic redirects to achieve safe processing of the `Proxy-Authorization` header, but we still decided to strip the header by default in order to further protect users who aren't using the correct approach.\n\n## Affected usages\n\nWe believe the number of usages affected by this advisory is low. It requires all of the following to be true to be exploited:\n\n* Setting the `Proxy-Authorization` header without using urllib3's built-in proxy support.\n* Not disabling HTTP redirects.\n* Either not using an HTTPS origin server or for the proxy or target origin to redirect to a malicious origin.\n\n## Remediation\n\n* Using the `Proxy-Authorization` header with urllib3's `ProxyManager`.\n* Disabling HTTP redirects using `redirects=False` when sending requests.\n* Not using the `Proxy-Authorization` header.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2024-37891"
+      ],
+      "fixed_versions": [
+        "1.26.19",
+        "2.2.2"
+      ],
+      "severity": "MODERATE",
+      "published": "2024-06-17T21:37:20Z",
+      "repo": "urllib3/urllib3",
+      "commit": "40b6d1605814dd1db0a46e202d6e56f2e4c9a468",
+      "source_url": "https://github.com/urllib3/urllib3/commit/40b6d1605814dd1db0a46e202d6e56f2e4c9a468",
+      "patch_subject": "ATCH] Merge pull request from GHSA-34jh-p97f-mpxf"
+    },
+    {
+      "id": "GHSA-6757-jp84-gxfx",
+      "package": "pyyaml",
+      "summary": "Improper Input Validation in PyYAML",
+      "details": "A vulnerability was discovered in the PyYAML library in versions before 5.3.1, where it is susceptible to arbitrary code execution when it processes untrusted YAML files through the full_load method or with the FullLoader loader. Applications that use the library to process untrusted input may be vulnerable to this flaw. An attacker could use this flaw to execute arbitrary code on the system by abusing the python/object/new constructor.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2020-1747"
+      ],
+      "fixed_versions": [
+        "5.3.1"
+      ],
+      "severity": "CRITICAL",
+      "published": "2021-04-20T16:14:24Z",
+      "repo": "yaml/pyyaml",
+      "commit": "0cedb2a0697b2bc49e4f3841b8d4590b6b15657e",
+      "source_url": "https://github.com/yaml/pyyaml/commit/0cedb2a0697b2bc49e4f3841b8d4590b6b15657e",
+      "patch_subject": "ATCH] Deprecate/warn usage of yaml.load(input)"
+    },
+    {
+      "id": "GHSA-8q59-q68h-6hv4",
+      "package": "pyyaml",
+      "summary": "Improper Input Validation in PyYAML",
+      "details": "A vulnerability was discovered in the PyYAML library in versions before 5.4, where it is susceptible to arbitrary code execution when it processes untrusted YAML files through the full_load method or with the FullLoader loader. Applications that use the library to process untrusted input may be vulnerable to this flaw. This flaw allows an attacker to execute arbitrary code on the system by abusing the python/object/new constructor. This flaw is due to an incomplete fix for CVE-2020-1747.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2020-14343"
+      ],
+      "fixed_versions": [
+        "5.4"
+      ],
+      "severity": "CRITICAL",
+      "published": "2021-03-25T21:26:26Z",
+      "repo": "yaml/pyyaml",
+      "commit": "a001f2782501ad2d24986959f0239a354675f9dc",
+      "source_url": "https://github.com/yaml/pyyaml/commit/a001f2782501ad2d24986959f0239a354675f9dc",
+      "patch_subject": "ATCH] Fix for CVE-2020-14343"
+    },
+    {
+      "id": "GHSA-22hg-r758-rrw9",
+      "package": "pillow",
+      "summary": "Pillow: Infinite loop in MIC n_frames when the embedded TIFF",
+      "details": "```\n============================================================================\nInfinite loop in MIC n_frames when the embedded TIFF has 3+ IFDs\nLocation: src/PIL/MicImagePlugin.py:86  in MicImageFile.tell()\nCommit:   a707c6b21c313880d0771e54965d142dd42358b6\n============================================================================\n```\n\nA crafted 5.6 KB image file makes Pillow loop forever at 100% CPU when an application asks how many frames the image has. This only affects installations that have the optional `olefile` package. Any application that opens an untrusted image and then reads `im.n_frames` can have one worker tied up indefinitely. That includes the common \"is this image animated?\" check and re-saving with `save_all=True` to TIFF, PDF or WebP. The call never returns, raises no exception, and does not grow memory, so only an external watchdog stops it.\n\nThe file is a Microsoft Image Composer (MIC) container, which Pillow recognises by its magic bytes with no extension needed. Inside it is a TIFF stream with three chained image directories. `MicImageFile` subclasses `TiffImageFile` and overrides `seek()` and `tell()` so that a \"frame\" means one stream in the container. It still inherits `TiffImageFile.n_frames` (`src/PIL/TiffImagePlugin.py:1212`), which walks the embedded TIFF's directory chain with `self._seek(self.tell() + 1)` until `_n_frames` is set. Two things stop that walk from making progress:\n\n- `MicImageFile.tell()` (`src/PIL/MicImagePlugin.py:86`) returns the constant stream index.\n- `MicImageFile.seek()` calls `TiffImageFile._open()`, which resets `_n_frames` to `None`.\n\nAs a result, the loop re-parses the second directory forever whenever the embedded stream has three or more directories. `Image.open()`, `load()`, `thumbnail()`, `convert()`, `is_animated` and `ImageSequence` iteration do not hang on this file. The regression was introduced in 0b33a87b0d15 (April 2020, first released in 7.2.0), which removed `MicImageFile`'s own `n_frames` property. The attached reproducer builds the file in code and checks two controls, which return 3 and 1 frames as expected; the malicious file is still running when it is killed after 20 seconds.\n\n## Details\n\n`MicImageFile` (registered for `Image.open` whenever `olefile` is installed) subclasses `TiffImageFile` and redefines a \"frame\" as one OLE `*.ACI/Image` stream, overriding `seek()` and `tell()` accordingly. It does not override the `n_frames` property, so the inherited TIFF implementation runs, and that implementation relies on `tell()` advancing as IFDs are loaded. `MicImageFile.tell()` returns the OLE stream index, which never changes inside `n_frames`, so the loop re-parses the same IFD forever.\n\nA 5632-byte OLE2 compound file whose `img0.ACI/Image` stream is a 351-byte TIFF with three chained 1×1 IFDs is enough. `Image.open()` on it succeeds (format `MIC`, detected by the OLE magic, no extension needed); evaluating `im.n_frames` then never returns and keeps one core at 100 %. A Python stack taken 27 s in is\n\n```\n  File \"src/PIL/TiffImagePlugin.py\", line 1622 in _setup\n  File \"src/PIL/TiffImagePlugin.py\", line 1271 in _seek\n  File \"src/PIL/TiffImagePlugin.py\", line 1219 in n_frames\n```\n\nand instrumenting `_seek` shows it being called with `frame=1`, `tell()==0`, `_frame_pos==[8, 122]`, `_n_frames is None` on every iteration — identical state, so the loop is non-terminating, not merely slow. The same 351 TIFF bytes opened directly give `n_frames == 3` in milliseconds, and the same container around a 1-IFD TIFF gives `n_frames == 1`.\n\nThe loop, `src/PIL/TiffImagePlugin.py:1212`:\n\n```python\n    @property\n    def n_frames(self) -> int:\n        current_n_frames = self._n_frames\n        if current_n_frames is None:\n            current = self.tell()\n            self._seek(len(self._frame_pos))\n            while self._n_frames is None:\n                self._seek(self.tell() + 1)      # 1219\n            self.seek(current)\n```\n\nand the overrides that break its progress assumption, `src/PIL/MicImagePlugin.py:76`:\n\n```python\n    def seek(self, frame: int) -> None:\n        …\n        self.fp = self.ole.openstream(filename)\n        TiffImagePlugin.TiffImageFile._open(self)   # 82: resets _n_frames to None\n        self.frame = frame\n\n    def tell(self) -> int:\n        return self.frame                            # 87: OLE stream index, not TIFF __frame\n```\n\nFor a plain TIFF, `_seek(k)` (`TiffImagePlugin.py:1236`) loads IFDs up to `k`, appending each offset to `_frame_pos`, setting `_n_frames` when an IFD's next-pointer is 0 (or already seen), and setting the private `__frame = k`; `TiffImageFile.tell()` returns `__frame`, so `self.tell() + 1` walks the chain to its end.\n\nFor a MIC file, `Image.open` → `MicImageFile._open` sets `self._n_frames = len(self.images)` at line 69, but then calls `self.seek(0)` → `TiffImageFile._open` (line 82), which unconditionally sets `self._n_frames = None` (`TiffImagePlugin.py:1203`) and `_seek(0)`s into the embedded stream. With the 3-IFD stream, IFD 0 has a non-zero next pointer, so `_n_frames` stays `None` after open. `n_frames` then runs: `current = self.tell()` is `0` (the OLE index); `_seek(len(_frame_pos))` = `_seek(1)` loads IFD 1, whose next pointer is also non-zero and not yet in `_frame_pos`, so `_n_frames` is still `None`. The `while` body computes `self.tell() + 1` = `0 + 1` and calls `_seek(1)` again; `len(_frame_pos)` is already 2, so nothing new is loaded — IFD 1 is re-read via `tag_v2.load` and `_setup()` and the state is unchanged. This repeats indefinitely; IFD 2 is never reached. Two chained IFDs are not enough (IFD 1's next pointer of 0 sets `_n_frames = 2` on the first `_seek(1)`); three or more are.\n\n`Tests/test_file_mic.py::test_n_frames` passes only because `hopper.mic`'s stream has a single IFD, so `_seek(0)` sets `_n_frames = 1` and the loop is never entered; the `len(self.images)` assignment at line 69 is only consumed by the initial `_seek_check(0)` and is overwritten before any caller can read `n_frames`.\n\nA side effect of the same mismatch: with a 2-IFD stream `n_frames` returns 2 (TIFF IFDs) while `seek(1)` indexes `self.images[1]` (OLE streams) and raises `IndexError` — visible with `save_all=True`.\n\n## Impact\n\nAny application that lets Pillow open an uploaded file and then reads `im.n_frames` — the usual way to decide whether an image is animated (`getattr(im, \"n_frames\", 1) > 1`), and also what `hasattr(im, \"n_frames\")`/`getattr(im, \"n_frames\", 1)` in Pillow's own `TiffImagePlugin._save_all` (`:2333`), `PdfImagePlugin._save` (`:250`) and `WebPImagePlugin._save_all` (`:171`) evaluate when the app re-saves with `save_all=True` — can be made to spin one worker at 100 % CPU indefinitely with a 5.6 KB upload. The file needs no particular extension (OLE magic; `FpxImagePlugin` rejects it on CLSID and `MicImagePlugin` accepts it), default limits do not intervene, memory does not grow, and no exception is raised, so only an external watchdog ends it. Preconditions: `olefile` installed (it is an optional dependency; without it the MIC plugin is not registered) and the application touching `n_frames` or a `save_all` path. `Image.open()` itself, `load()`, `thumbnail()`, `convert()`, `is_animated` and `ImageSequence` iteration do not hang on this file. This is the same class of tiny-file, pure-Python non-termination as CVE-2021-28676 (FLI) and CVE-2021-28677 (EPS), and like CVE-2019-19911 (FPX) it depends on `olefile`; it differs in not being reached by the default open/load path. The regression was introduced in `0b33a87b0d15` (\"Replaced property methods for n_frames and is_animated with normal properties\", 2020-04-13), first released in 7.2.0, which replaced `MicImageFile`'s own `n_frames` property with the `_n_frames` attribute that `TiffImageFile._open` overwrites.\n\n## Reproducing\n\n`repro` is a single Python script that runs against the installed Pillow (with `olefile`, which is what registers the MIC plugin). It builds every input in code, writes each one to a temporary file named `x` with no extension (so Pillow identifies the format from its magic bytes), and opens it in a child Python process that runs `Image.open(path)` and prints `im.format` and `im.n_frames`.\n\nIt builds two things in code:\n\n- `tiff(n)`: an `n`-page TIFF of 4×4 greyscale frames written by Pillow itself (`save_all=True`), so the IFDs are chained exactly as Pillow's own writer chains them. The last next-IFD pointer is 0.\n- `mic(stream)`: a minimal OLE2 compound file with a storage named `img0.ACI` that contains a stream named `Image`, which is the layout `MicImageFile._open` looks for. Sector 0 is the FAT and sector 1 is the directory. The stream starts at sector 2 and is padded to 4096 bytes, so the file doesn't need a mini-FAT. The result is 5632 bytes.\n\nIt runs three inputs, each in its own child process with a hard 20-second kill:\n\n1. control: the plain 3-page TIFF. Expected `TIFF n_frames = 3`.\n2. control: a MIC wrapping a 1-page TIFF. Expected `MIC n_frames = 1`.\n3. attack: the same MIC container wrapping the 3-page TIFF.\n\nThe timeout is enforced by killing the child rather than by an in-process alarm, because a `TimeoutError` raised while `ImageFileDirectory_v2.load()` is parsing would be caught by its `except OSError` (`TiffImagePlugin.py:958`) and leave the IFD half-parsed instead of stopping the loop.\n\nThe script prints `BUG` when both controls return and the attack child is still running after 20 seconds; otherwise it prints `OK`. With the attached patch applied, the attack case prints `MIC n_frames = 1` and the script prints `OK`.\n\n## Suggested fix\n\nThe attached patch restores the OLE-level frame count after the embedded TIFF stream has been opened, so the inherited `n_frames` never enters its IFD-walking loop and `n_frames`/`seek()` agree on what a frame is. In `MicImageFile.seek`, `src/PIL/MicImagePlugin.py:82`, right after `TiffImagePlugin.TiffImageFile._open(self)`:\n\n```diff\n         TiffImagePlugin.TiffImageFile._open(self)\n \n+        # TiffImageFile._open() resets the frame count to that of the\n+        # embedded TIFF stream, but the frames of an MIC file are its streams\n+        self._n_frames = len(self.images)\n+        self.is_animated = self._n_frames > 1\n+\n         self.frame = frame\n```\n\nDoing this in `seek()` restores the invariant on every seek, not only the first. The existing assignments at lines 69–70 of `_open` are kept: the initial `seek(0)` → `_seek_check(0)` reads `n_frames` before `TiffImageFile._open` has run, so they are still needed. Plain read-only `n_frames`/`is_animated` properties, as before 0b33a87b0, are no longer a drop-in option because `TiffImageFile._seek` assigns `self.is_animated`. With the patch applied to a clean tree and rebuilt, the attack file returns `n_frames == 1` immediately, a 2-IFD stream raises `EOFError` on `seek(1)` instead of `IndexError`, `save_all=True` to TIFF and PDF completes, and `Tests/test_file_mic.py` and `Tests/test_file_tiff.py` pass. No regression test is included, since one would need a new binary MIC fixture in `Tests/images`.\n\nThe patch passed that check but has not been reviewed beyond it as the final form of the fix. Two things it leaves alone: it does not add the `_im` reset that `TiffImageFile.seek` performs after `_seek` (`TiffImagePlugin.py:1229`), which matters when switching between OLE streams of different size or mode; and `TiffImageFile.n_frames` still advances via the overridable `tell()` rather than its private `__frame`, so making it iterate on `__frame` would protect any other subclass that redefines `tell()`.\n\n## The patch\n\nRestore the OLE stream frame count in MicImageFile.seek() after TiffImageFile._open() resets it, so n_frames cannot loop forever\n\nApplies to `src/PIL/MicImagePlugin.py` at the commit above. It passed the mechanical check — applied to a clean tree, rebuilt, the reproducer stopped firing — but a reviewer did not endorse it as the right fix.\n\n```diff\ndiff --git a/src/PIL/MicImagePlugin.py b/src/PIL/MicImagePlugin.py\nindex f8cf3a76f..2bb0109ce 100644\n--- a/src/PIL/MicImagePlugin.py\n+++ b/src/PIL/MicImagePlugin.py\n@@ -81,6 +81,11 @@ class MicImageFile(TiffImagePlugin.TiffImageFile):\n \n         TiffImagePlugin.TiffImageFile._open(self)\n \n+        # TiffImageFile._open() resets the frame count to that of the\n+        # embedded TIFF stream, but the frames of an MIC file are its streams\n+        self._n_frames = len(self.images)\n+        self.is_animated = self._n_frames > 1\n+\n         self.frame = frame\n \n     def tell(self) -> int:\n```\n\n## The reproducer\n\n<details>\n<summary>Reproducer — <code>repro</code>, 2,330 bytes (click to open)</summary>\n\nIts last line is `BUG` when the issue triggers and `OK` when it does not. Re-run on a clean build of that commit it printed `BUG`.\n\n```python\n#!/usr/bin/env python3\n# MicImageFile inherits TiffImageFile.n_frames, whose loop `self._seek(self.tell()+1)`\n# relies on tell() advancing; MicImageFile.tell() returns the OLE stream index (constant),\n# so a MIC file whose Image stream is a TIFF with >=3 chained IFDs makes im.n_frames spin forever.\nimport io, struct, subprocess, sys, tempfile, os\nfrom PIL import Image\n\ndef tiff(n):  # n-page TIFF written by Pillow itself\n    b = io.BytesIO(); fr = [Image.new(\"L\", (4, 4), i) for i in range(n)]\n    fr[0].save(b, \"TIFF\", save_all=True, append_images=fr[1:]); return b.getvalue()\n\ndef mic(stream):  # minimal OLE2 file: storage \"img0.ACI\" containing stream \"Image\"\n    END, FREE, FATSECT = 0xFFFFFFFE, 0xFFFFFFFF, 0xFFFFFFFD\n    data = stream.ljust(4096, b\"\\0\"); n = len(data) // 512\n    fat = [FATSECT, END] + [3 + k for k in range(n - 1)] + [END]; fat += [FREE] * (128 - len(fat))\n    def entry(name, kind, child, start, size):\n        raw = name.encode(\"utf-16-le\") + b\"\\0\\0\"\n        return raw.ljust(64, b\"\\0\") + struct.pack(\"<HBBiii\", len(raw), kind, 1, -1, -1, child) + b\"\\0\"*36 + struct.pack(\"<III\", start, size, 0)\n    d = entry(\"Root Entry\", 5, 1, END, 0) + entry(\"img0.ACI\", 1, 2, 0, 0) + entry(\"Image\", 2, -1, 2, len(data)) + b\"\\0\"*128\n    hdr = (b\"\\xd0\\xcf\\x11\\xe0\\xa1\\xb1\\x1a\\xe1\" + b\"\\0\"*16 + struct.pack(\"<HHHHH6x\", 0x3E, 3, 0xFFFE, 9, 6)\n           + struct.pack(\"<9I\", 0, 1, 1, 0, 4096, END, 0, END, 0) + struct.pack(\"<I\", 0) + b\"\\xff\"*432)\n    return hdr + struct.pack(\"<128I\", *fat) + d + data\n\nCHILD = \"import sys;from PIL import Image;im=Image.open(sys.argv[1]);print(im.format, 'n_frames =', im.n_frames)\"\ndef run(label, data, limit=20):\n    p = os.path.join(tempfile.mkdtemp(), \"x\"); open(p, \"wb\").write(data)\n    try:\n        r = subprocess.run([sys.executable, \"-c\", CHILD, p], capture_output=True, text=True, timeout=limit)\n        out = (r.stdout.strip() or r.stderr.strip().splitlines()[-1]); hung = False\n    except subprocess.TimeoutExpired:\n        out, hung = f\"STILL RUNNING after {limit}s (killed)\", True\n    print(f\"{label:32s} {len(data):6d} bytes -> {out}\"); return hung\n\nc1 = run(\"control: 3-page TIFF, direct\", tiff(3))\nc2 = run(\"control: MIC around 1-page TIFF\", mic(tiff(1)))\nbug = run(\"attack:  MIC around 3-page TIFF\", mic(tiff(3)))\nprint(\"BUG\" if bug and not c1 and not c2 else \"OK\")\n```\n</details>\n\n---",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2026-112390"
+      ],
+      "fixed_versions": [
+        "13.0.0"
+      ],
+      "severity": "HIGH",
+      "published": "2026-10-21T20:39:49Z",
+      "repo": "python-pillow/Pillow",
+      "commit": "26cb3ed061173b817b9ee4b6f507cb0e1e293218",
+      "source_url": "https://github.com/python-pillow/Pillow/commit/26cb3ed061173b817b9ee4b6f507cb0e1e293218",
+      "patch_subject": "ATCH] Do not change MicImageFile _n_frames or is_animated in"
+    },
+    {
+      "id": "GHSA-24rc-8hj2-v98c",
+      "package": "pillow",
+      "summary": "Pillow: BMP RLE decoder memory-amplification DoS via unbounded delta escape / absolute mode",
+      "details": "## Summary\nBmpRleDecoder can be forced to allocate gigabytes of memory from a kilobyte-sized crafted BMP file via unbounded growth in the delta escape and absolute mode branches.\n\n## Affected versions\nAll versions up to and including current HEAD (v13.0.0.dev0, commit e7a7ea84)\n\n## Root cause\nBmpRleDecoder.decode() (BmpImagePlugin.py:327-395) builds a Python bytearray `data` with dest_length = xsize*ysize, looping `while len(data) < dest_length`. The loop condition is only checked at the TOP; individual branches append attacker-controlled amounts UNBOUNDED by dest_length:\n\n- delta escape (line 370): data += b\"\\x00\" * (right + up * self.state.xsize) with right,up in 0..255 -> up to ~255*xsize bytes in ONE iteration.\n- absolute mode (line 385): data += bytes_read (up to 255).\n\nBecause a single delta can push len(data) to ~256 * (row size), a tiny RLE stream combined with a large-but-legal xsize (xsize*ysize just under MAX_IMAGE_PIXELS, ~89M) yields a multi-GB `data` bytearray (then copied again by bytes(data) and set_as_raw). No heap OOB (bytearray/set_as_raw are bounds-safe), but a severe memory-amplification DoS: the attacker file stays tiny.\n\n## Reproduction\nPython 3.13, Pillow HEAD e7a7ea84\n\nAttached: pillow_poc_bmp_rle_dos.py\n\nA 1084-byte BMP (BI_RLE8, width=3,000,000, height=1 -> 3M px, passes bomb check) with one delta escape (00 02 00 150) produces ~429 MB `data`; measured peak RSS 911 MB. Scaling width toward the bomb limit and up=255 produces tens of GB from a ~1 KB file.\n\n## Suggested fix\nCap growth at dest_length in the delta and absolute branches, e.g. clamp the delta fill to (dest_length - len(data)) and stop appending once len(data) >= dest_length; reject deltas that would move the cursor beyond the image, matching the existing per-row clamp at line 341-343.\n\nCredit: Yazan Balawneh - CyStack Security Team (GitHub: sonicnew)\n\n[pillow_poc_bmp_rle_dos.py](https://github.com/user-attachments/files/30244974/pillow_poc_bmp_rle_dos.py)",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2026-96638"
+      ],
+      "fixed_versions": [
+        "13.0.0"
+      ],
+      "severity": "MODERATE",
+      "published": "2026-10-22T15:59:35Z",
+      "repo": "python-pillow/Pillow",
+      "commit": "e7794835e323ff2691d9b3a974cade1a44301b9a",
+      "source_url": "https://github.com/python-pillow/Pillow/commit/e7794835e323ff2691d9b3a974cade1a44301b9a",
+      "patch_subject": "ATCH] Do not decode more BMP data than necessary (#10015)"
+    },
+    {
+      "id": "GHSA-2655-q453-22f9",
+      "package": "django",
+      "summary": "Django Allows Arbitrary URL Generation",
+      "details": "The `django.http.HttpRequest.get_host` function in Django 1.3.x before 1.3.4 and 1.4.x before 1.4.2 allows remote attackers to generate and display arbitrary URLs via crafted username and password Host header values.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2012-4520"
+      ],
+      "fixed_versions": [
+        "1.3.4",
+        "1.4.2"
+      ],
+      "severity": "HIGH",
+      "published": "2022-05-17T05:10:31Z",
+      "repo": "django/django",
+      "commit": "92d3430f12171f16f566c9050c40feefb830a4a3",
+      "source_url": "https://github.com/django/django/commit/92d3430f12171f16f566c9050c40feefb830a4a3",
+      "patch_subject": "ATCH] Fixed a security issue related to password resets"
+    },
+    {
+      "id": "GHSA-296w-6qhq-gf92",
+      "package": "django",
+      "summary": "Django denial of service via file upload naming",
+      "details": "The default configuration for the file upload handling system in Django before 1.4.14, 1.5.x before 1.5.9, 1.6.x before 1.6.6, and 1.7 before release candidate 3 uses a sequential file name generation process when a file with a conflicting name is uploaded, which allows remote attackers to cause a denial of service (CPU consumption) by unloading a multiple files with the same name.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2014-0481"
+      ],
+      "fixed_versions": [
+        "1.4.14",
+        "1.5.9",
+        "1.6.6"
+      ],
+      "severity": "HIGH",
+      "published": "2022-05-14T02:05:08Z",
+      "repo": "django/django",
+      "commit": "26cd48e166ac4d84317c8ee6d63ac52a87e8da99",
+      "source_url": "https://github.com/django/django/commit/26cd48e166ac4d84317c8ee6d63ac52a87e8da99",
+      "patch_subject": "ATCH] [1.5.x] Fixed #23157 -- Removed O(n) algorithm when uploading"
+    },
+    {
+      "id": "GHSA-4grg-w6v8-c28g",
+      "package": "flask",
+      "summary": "Flask uses fallback key instead of current signing key",
+      "details": "In Flask 3.1.0, the way fallback key configuration was handled resulted in the last fallback key being used for signing, rather than the current signing key.\n\nSigning is provided by the `itsdangerous` library. A list of keys can be passed, and it expects the last (top) key in the list to be the most recent key, and uses that for signing. Flask was incorrectly constructing that list in reverse, passing the signing key first.\n\nSites that have opted-in to use key rotation by setting `SECRET_KEY_FALLBACKS` are likely to unexpectedly be signing their sessions with stale keys, and their transition to fresher keys will be impeded. Sessions are still signed, so this would not cause any sort of data integrity loss.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2025-47278"
+      ],
+      "fixed_versions": [
+        "3.1.1"
+      ],
+      "severity": "LOW",
+      "published": "2025-05-13T20:25:26Z",
+      "repo": "pallets/flask",
+      "commit": "73d6504063bfa00666a92b07a28aaf906c532f09",
+      "source_url": "https://github.com/pallets/flask/commit/73d6504063bfa00666a92b07a28aaf906c532f09",
+      "patch_subject": "ATCH 1/2] secret key rotation: fix key list ordering"
+    },
+    {
+      "id": "GHSA-562c-5r94-xh97",
+      "package": "flask",
+      "summary": "Flask is vulnerable to Denial of Service via incorrect encoding of JSON data",
+      "details": "The Pallets Project flask version Before 0.12.3 contains a CWE-20: Improper Input Validation vulnerability in flask that can result in Large amount of memory usage possibly leading to denial of service. This attack appear to be exploitable via Attacker provides JSON data in incorrect encoding. This vulnerability appears to have been fixed in 0.12.3.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2018-1000656"
+      ],
+      "fixed_versions": [
+        "0.12.3"
+      ],
+      "severity": "HIGH",
+      "published": "2018-08-23T19:10:40Z",
+      "repo": "pallets/flask",
+      "commit": "b178e89e4456e777b1a7ac6d7199052d0dfdbbbe",
+      "source_url": "https://github.com/pallets/flask/commit/b178e89e4456e777b1a7ac6d7199052d0dfdbbbe",
+      "patch_subject": "ATCH] detect UTF encodings when loading json"
+    },
+    {
+      "id": "GHSA-24c4-3p7v-29cm",
+      "package": "aiohttp",
+      "summary": "AIOHTTP: Base64 multipart parts bypass client_max_size",
+      "details": "### Summary\n\nWhen reading a multipart part with `Content-Transfer-Encoding: base64`, `BodyPartReader.read_chunk()` kept reading until the chunk length was a multiple of 4, with no byte limit. A part with a short `Content-Length`, or a long run of whitespace, could cause the entire remaining body to be read into memory within a single call before any size check, or spin on the event loop.\n\n### Impact\n\nAn attacker could bypass `client_max_size` to cause excessive memory use, or block the event loop, with a specially crafted multipart request to any handler that reads multipart data.\n\n---\n\nPatch: https://github.com/aio-libs/aiohttp/commit/a555ab698e08e9baea7386d5b4c0761cb8956fdd",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2026-128127"
+      ],
+      "fixed_versions": [
+        "3.14.4"
+      ],
+      "severity": "HIGH",
+      "published": "2026-11-16T14:53:12Z",
+      "repo": "aio-libs/aiohttp",
+      "commit": "2d9c5c1062eff0034fb3ab120897a6c1b3ff7041",
+      "source_url": "https://github.com/aio-libs/aiohttp/commit/2d9c5c1062eff0034fb3ab120897a6c1b3ff7041",
+      "patch_subject": "ATCH] Fix multipart base64 edge cases (#13509)"
+    },
+    {
+      "id": "GHSA-27mf-ghqm-j3j8",
+      "package": "aiohttp",
+      "summary": "aiohttp has a memory leak when middleware is enabled when requesting a resource with a non-allowed method",
+      "details": "### Summary\n\nA memory leak can occur when a request produces a `MatchInfoError`. This was caused by adding an entry to a cache on each request, due to the building of each `MatchInfoError` producing a unique cache entry.\n\n### Impact\n\nIf the user is making use of any middlewares with `aiohttp.web` then it is advisable to upgrade immediately.\n\nAn attacker may be able to exhaust the memory resources of a server by sending a substantial number (100,000s to millions) of such requests.\n\n-----\n\nPatch: https://github.com/aio-libs/aiohttp/commit/bc15db61615079d1b6327ba42c682f758fa96936",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2024-52303"
+      ],
+      "fixed_versions": [
+        "3.10.11"
+      ],
+      "severity": "MODERATE",
+      "published": "2024-11-18T21:02:17Z",
+      "repo": "aio-libs/aiohttp",
+      "commit": "bc15db61615079d1b6327ba42c682f758fa96936",
+      "source_url": "https://github.com/aio-libs/aiohttp/commit/bc15db61615079d1b6327ba42c682f758fa96936",
+      "patch_subject": "ATCH] [PR #9852/249855a backport][3.10] Fix system routes polluting"
+    },
+    {
+      "id": "GHSA-39hc-v87j-747x",
+      "package": "cryptography",
+      "summary": "Vulnerable OpenSSL included in cryptography wheels",
+      "details": "pyca/cryptography's wheels include a statically linked copy of OpenSSL. The versions of OpenSSL included in cryptography 37.0.0-38.0.3 are vulnerable to a number of security issues. More details about the vulnerabilities themselves can be found in https://www.openssl.org/news/secadv/20221101.txt.\n\nIf you are building cryptography source (\"sdist\") then you are responsible for upgrading your copy of OpenSSL. Only users installing from wheels built by the cryptography project (i.e., those distributed on PyPI) need to update their cryptography versions.",
+      "ecosystem": "PyPI",
+      "cve_ids": [],
+      "fixed_versions": [
+        "38.0.3"
+      ],
+      "severity": "MODERATE",
+      "published": "2022-11-02T18:11:56Z",
+      "repo": "pyca/cryptography",
+      "commit": "382e759bcded5773330eeed748c86b213ec618c5",
+      "source_url": "https://github.com/pyca/cryptography/commit/382e759bcded5773330eeed748c86b213ec618c5",
+      "patch_subject": "ATCH] bumps for new openssl release (#7759)"
+    },
+    {
+      "id": "GHSA-5cpq-8wj7-hf2v",
+      "package": "cryptography",
+      "summary": "Vulnerable OpenSSL included in cryptography wheels",
+      "details": "pyca/cryptography's wheels include a statically linked copy of OpenSSL. The versions of OpenSSL included in cryptography 0.5-40.0.2 are vulnerable to a security issue. More details about the vulnerability itself can be found in https://www.openssl.org/news/secadv/20230530.txt.\n\nIf you are building cryptography source (\"sdist\") then you are responsible for upgrading your copy of OpenSSL. Only users installing from wheels built by the cryptography project (i.e., those distributed on PyPI) need to update their cryptography versions.",
+      "ecosystem": "PyPI",
+      "cve_ids": [],
+      "fixed_versions": [
+        "41.0.0"
+      ],
+      "severity": "LOW",
+      "published": "2023-06-02T17:13:10Z",
+      "repo": "pyca/cryptography",
+      "commit": "8708245ccdeaff21d65eea68a4f8d2a7c5949a22",
+      "source_url": "https://github.com/pyca/cryptography/commit/8708245ccdeaff21d65eea68a4f8d2a7c5949a22",
+      "patch_subject": "ATCH] new openssl day (#8990)"
+    },
+    {
+      "id": "GHSA-3hv7-mjh2-fv65",
+      "package": "tornado",
+      "summary": "Tornado: Unbounded query-string argument count allows event-loop-stalling DoS",
+      "details": "## Summary\n\n`HTTPServerRequest.__init__` in `tornado/httputil.py` parses the URL query string via\n`parse_qs_bytes()` with no field-count limit — while the sibling POST-body parsing path\n(`parse_body_arguments`) received a `max_num_fields=1000` cap added earlier in this exact\nsame release (v6.5.8, commit `8d6363ed`), explicitly to bound parsing cost for the identical\nunderlying primitive. This leaves the query-string path with the resource-exhaustion exposure\nthe body-path fix was meant to close.\n\n**File**: `tornado/httputil.py`, line 553 (`HTTPServerRequest.__init__`)\n\n### Root Cause\n\n```python\n# tornado/httputil.py:553 (before fix)\nself.arguments = parse_qs_bytes(self.query, keep_blank_values=True)\n```\n\nCompare with the POST-body path fixed one commit earlier in the same release:\n\n```python\n# tornado/httputil.py:1038-1041\nuri_arguments = parse_qs_bytes(\n    body,\n    keep_blank_values=True,\n    max_num_fields=config.urlencoded.max_arguments,  # default 1000\n)\n```\n\nBoth call sites funnel through the same `tornado.escape.parse_qs_bytes` (a thin wrapper over\n`urllib.parse.parse_qs`), which is exactly why `max_num_fields` was added to\n`urllib.parse.parse_qsl` upstream — to let frameworks bound field count. The fix was applied\nonly to the body path; the query-string path was missed.\n\nThe request line + headers together are capped at `max_header_size` (default 65536 bytes), so\nthis is not literally unbounded, but a single ~64KB request line can carry thousands of short\n`key=value` pairs — far beyond the 1000-field limit the maintainer judged appropriate for the\nstructurally identical body case.\n\n### Attack Scenario\n\n1. Attacker sends a `GET` request whose query string is packed with thousands of short fields\n   (e.g. `k0=1&k1=1&...&k7799=1`, ~61KB), fitting comfortably under `max_header_size`. No\n   authentication, cookies, or prior state required.\n2. Tornado accepts and parses this with no field-count cap, unlike the equivalent POST-body\n   request (which is correctly rejected with 400 once >1000 fields are present).\n3. Parsing thousands of fields is CPU work performed synchronously inside Tornado's\n   single-threaded `IOLoop`. Several such requests in flight concurrently stall the event\n   loop, delaying processing of *all* other connections on that loop — not just the\n   attacker's own request.\n\n### Verification (dynamic, local reproduction against v6.5.8)\n\nRan the unmodified v6.5.8 source directly (no external dependencies needed) with a minimal\n`tornado.web.Application` on `127.0.0.1:8888`.\n\n- Identical 7800-field/~61KB payload sent as GET query string → `200 OK`; sent as POST body\n  (`application/x-www-form-urlencoded`) → `400 Bad Request` (correctly rejected by the\n  existing `max_num_fields` body-path limit). This confirms the asymmetry directly.\n- Per-request parse cost: baseline (`/?a=1`) averaged 1.86ms; the 7800-field query string\n  averaged 25.1ms (~13x).\n- Event-loop-blocking amplification (raw-socket test, isolating server-side stall from\n  client overhead): with 10 sequential baseline probe requests fired with no load, average\n  latency was 1.47ms (max 5.9ms). With 5 concurrent 61KB/7800-field requests in flight,\n  the same baseline probes averaged 13.0ms (max 118.1ms) — an **8.9x average slowdown** for\n  unrelated clients, produced by ~305KB of unauthenticated attacker traffic.\n\n### Impact\n\nAll Tornado servers/applications are affected — this triggers on every request with a query\nstring, independent of application/handler logic. An unauthenticated, unprivileged remote\nattacker can measurably degrade response times for all other clients sharing the same\n`IOLoop`, using a small amount of bandwidth and no special conditions. This is an\navailability/DoS concern; no confidentiality or integrity impact.\n\n### Recommended Fix\n\n```python\n# tornado/httputil.py — HTTPServerRequest.__init__\nif uri is not None:\n    self.path, sep, self.query = uri.partition(\"?\")\ntry:\n    self.arguments = parse_qs_bytes(\n        self.query,\n        keep_blank_values=True,\n        max_num_fields=_DEFAULT_PARSE_BODY_CONFIG.urlencoded.max_arguments,\n    )\nexcept ValueError as e:\n    raise HTTPInputError(\"Invalid query string: %s\" % e) from e\n```\n\nThis reuses the existing `ParseUrlEncodedConfig.max_arguments` default (1000) via the\nmodule's `_DEFAULT_PARSE_BODY_CONFIG`, matching the POST-body limit and honoring any global\noverride via `set_parse_body_config()`. The `try/except` is necessary because — unlike\n`parse_body_arguments`, which already wraps its call and converts `ValueError` into a clean\n`HTTPInputError`/400 — the query-string call site currently has no such handling, so without\nit, a request exceeding the limit would raise an uncaught `ValueError` instead of a clean 400.\n\nVerified: with the fix applied, requests with ≤1000 query-string fields are unaffected;\nrequests with >1000 fields are rejected with `400 Bad Request` (consistent with the POST-body\nbehavior); Tornado's own `httputil_test` and `web_test` suites (256 tests) pass unchanged.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2026-103261"
+      ],
+      "fixed_versions": [
+        "6.5.9"
+      ],
+      "severity": "MODERATE",
+      "published": "2026-09-30T23:49:25Z",
+      "repo": "tornadoweb/tornado",
+      "commit": "03945136ea9746eccf61caf88edae39642e59c93",
+      "source_url": "https://github.com/tornadoweb/tornado/commit/03945136ea9746eccf61caf88edae39642e59c93",
+      "patch_subject": "ATCH] httputil: Apply the argument count limit to query strings"
+    },
+    {
+      "id": "GHSA-5cjw-f85j-cv6r",
+      "package": "tornado",
+      "summary": "Tornado: Open redirect via triple-slash redirect paths",
+      "details": "### Summary\n\nDue to differences in the way browsers and Python's `urllib` parse urls, browsers treat a string starting with three or more slashes as a protocol-level redirect, while `urllib` does not. This means that the 6.6.0 fix for the RedirectHandler open redirect (CVE-2026-116578, commit cc75ab0e) is incomplete. Tornado 6.6.1 improves the open-redirect detection to handle this case correctly, as well as fixing a regression in the 6.6.0 implementation.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2026-126347"
+      ],
+      "fixed_versions": [
+        "6.6.1"
+      ],
+      "severity": "LOW",
+      "published": "2026-11-13T20:31:22Z",
+      "repo": "tornadoweb/tornado",
+      "commit": "c503241622c0efe7c40110d89834ce8b7fead1e4",
+      "source_url": "https://github.com/tornadoweb/tornado/commit/c503241622c0efe7c40110d89834ce8b7fead1e4",
+      "patch_subject": "ATCH] web: Fix RedirectHandler open redirect with three or more"
+    },
+    {
+      "id": "GHSA-2c2j-9gv5-cj73",
+      "package": "starlette",
+      "summary": "Starlette has possible denial-of-service vector when parsing large files in multipart forms",
+      "details": "### Summary\nWhen parsing a multi-part form with large files (greater than the [default max spool size](https://github.com/encode/starlette/blob/fa5355442753f794965ae1af0f87f9fec1b9a3de/starlette/formparsers.py#L126)) `starlette` will block the main thread to roll the file over to disk. This blocks the event thread which means we can't accept new connections.\n\n### Details\nPlease see this discussion for details: https://github.com/encode/starlette/discussions/2927#discussioncomment-13721403. In summary the following UploadFile code (copied from [here](https://github.com/encode/starlette/blob/fa5355442753f794965ae1af0f87f9fec1b9a3de/starlette/datastructures.py#L436C5-L447C14)) has a minor bug. Instead of just checking for `self._in_memory` we should also check if the additional bytes will cause a rollover.\n\n```python\n\n    @property\n    def _in_memory(self) -> bool:\n        # check for SpooledTemporaryFile._rolled\n        rolled_to_disk = getattr(self.file, \"_rolled\", True)\n        return not rolled_to_disk\n\n    async def write(self, data: bytes) -> None:\n        if self.size is not None:\n            self.size += len(data)\n\n        if self._in_memory:\n            self.file.write(data)\n        else:\n            await run_in_threadpool(self.file.write, data)\n```\n\nI have already created a PR which fixes the problem: https://github.com/encode/starlette/pull/2962\n\n\n### PoC\nSee the discussion [here](https://github.com/encode/starlette/discussions/2927#discussioncomment-13721403) for steps on how to reproduce.\n\n### Impact\nTo be honest, very low and not many users will be impacted. Parsing large forms is already CPU intensive so the additional IO block doesn't slow down `starlette` that much on systems with modern HDDs/SSDs. If someone is running on tape they might see a greater impact.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2025-54121"
+      ],
+      "fixed_versions": [
+        "0.47.2"
+      ],
+      "severity": "MODERATE",
+      "published": "2025-07-21T19:34:23Z",
+      "repo": "encode/starlette",
+      "commit": "9f7ec2eb512fcc3fe90b43cb9dd9e1d08696bec1",
+      "source_url": "https://github.com/encode/starlette/commit/9f7ec2eb512fcc3fe90b43cb9dd9e1d08696bec1",
+      "patch_subject": "ATCH] Make UploadFile check for future rollover (#2962)"
+    },
+    {
+      "id": "GHSA-74m5-2c7w-9w3x",
+      "package": "starlette",
+      "summary": "MultipartParser denial of service with too many fields or files",
+      "details": "### Impact\n\nThe `MultipartParser` using the package `python-multipart` accepts an unlimited number of multipart parts (form fields or files).\n\nProcessing too many parts results in high CPU usage and high memory usage, eventually leading to an <abbr title=\"out of memory\">OOM</abbr> process kill.\n\nThis can be triggered by sending too many small form fields with no content, or too many empty files.\n\nFor this to take effect application code has to:\n\n* Have `python-multipart` installed and\n* call `request.form()`\n  * or via another framework like FastAPI, using form field parameters or `UploadFile` parameters, which in turn calls `request.form()`.\n\n### Patches\n\nThe vulnerability is solved in Starlette 0.25.0 by making the maximum fields and files customizable and with a sensible default (1000). \n\nApplications will be secure by just upgrading their Starlette version to 0.25.0 (or FastAPI to 0.92.0).\n\nIf application code needs to customize the new max field and file number, there are new `request.form()` parameters (with the default values):\n\n* `max_files=1000`\n* `max_fields=1000`\n\n### Workarounds\n\nApplications that don't install `python-multipart` or that don't use form fields are safe.\n\nIn older versions, it's also possible to instead of calling `request.form()` call `request.stream()` and parse the form data in internal code.\n\nIn most cases, the best solution is to upgrade the Starlette version.\n\n### References\n\nThis was reported in private by @das7pad via internal email. He also coordinated the fix across multiple frameworks and parsers.\n\nThe details about how `multipart/form-data` is structured and parsed are in the [RFC 7578](https://www.rfc-editor.org/rfc/rfc7578).\n",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2023-30798"
+      ],
+      "fixed_versions": [
+        "0.25.0"
+      ],
+      "severity": "HIGH",
+      "published": "2023-02-14T21:31:28Z",
+      "repo": "encode/starlette",
+      "commit": "8c74c2c8dba7030154f8af18e016136bea1938fa",
+      "source_url": "https://github.com/encode/starlette/commit/8c74c2c8dba7030154f8af18e016136bea1938fa",
+      "patch_subject": "ATCH] Merge pull request from GHSA-74m5-2c7w-9w3x"
+    },
+    {
+      "id": "GHSA-55x5-fj6c-h6m8",
+      "package": "lxml",
+      "summary": "lxml's HTML Cleaner allows crafted and SVG embedded scripts to pass through",
+      "details": "### Impact\nThe HTML Cleaner in lxml.html lets certain crafted script content pass through, as well as script content in SVG files embedded using data URIs.\n\nUsers that employ the HTML cleaner in a security relevant context should upgrade to lxml 4.6.5.\n\n### Patches\nThe issue has been resolved in lxml 4.6.5.\n\n### Workarounds\nNone.\n\n### References\nThe issues are tracked under the report IDs GHSL-2021-1037 and GHSL-2021-1038.\n",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2021-43818"
+      ],
+      "fixed_versions": [
+        "4.6.5"
+      ],
+      "severity": "MODERATE",
+      "published": "2021-12-13T18:14:36Z",
+      "repo": "lxml/lxml",
+      "commit": "12fa9669007180a7bb87d990c375cf91ca5b664a",
+      "source_url": "https://github.com/lxml/lxml/commit/12fa9669007180a7bb87d990c375cf91ca5b664a",
+      "patch_subject": "ATCH] Cleaner: Prevent \"@import\" from re-occurring in the CSS after"
+    },
+    {
+      "id": "GHSA-57qw-cc2g-pv5p",
+      "package": "lxml",
+      "summary": "lxml Cross-site Scripting Via Control Characters",
+      "details": "Incomplete blacklist vulnerability in the `lxml.html.clean` module in lxml before 3.3.5 allows remote attackers to conduct cross-site scripting (XSS) attacks via control characters in the link scheme to the `clean_html` function.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2014-3146"
+      ],
+      "fixed_versions": [
+        "3.3.5"
+      ],
+      "severity": "MODERATE",
+      "published": "2022-05-14T04:01:59Z",
+      "repo": "lxml/lxml",
+      "commit": "3f3082e0a67851cde26a48da3d1f4b75d8aa07ec",
+      "source_url": "https://github.com/lxml/lxml/commit/3f3082e0a67851cde26a48da3d1f4b75d8aa07ec",
+      "patch_subject": "ATCH 1/4] Fix: make the cleaner also remove javascript URLs that"
+    },
+    {
+      "id": "GHSA-5rjg-fvgr-3xxf",
+      "package": "setuptools",
+      "summary": "setuptools has a path traversal vulnerability in PackageIndex.download that leads to Arbitrary File Write",
+      "details": "### Summary \nA path traversal vulnerability in `PackageIndex` was fixed in setuptools version 78.1.1\n\n### Details\n```\n    def _download_url(self, url, tmpdir):\n        # Determine download filename\n        #\n        name, _fragment = egg_info_for_url(url)\n        if name:\n            while '..' in name:\n                name = name.replace('..', '.').replace('\\\\', '_')\n        else:\n            name = \"__downloaded__\"  # default if URL has no path contents\n\n        if name.endswith('.[egg.zip](http://egg.zip/)'):\n            name = name[:-4]  # strip the extra .zip before download\n\n -->       filename = os.path.join(tmpdir, name)\n```\n\nHere: https://github.com/pypa/setuptools/blob/6ead555c5fb29bc57fe6105b1bffc163f56fd558/setuptools/package_index.py#L810C1-L825C88\n\n`os.path.join()` discards the first argument `tmpdir` if the second begins with a slash or drive letter.\n`name` is derived from a URL without sufficient sanitization. While there is some attempt to sanitize by replacing instances of '..' with '.', it is insufficient.\n\n### Risk Assessment\nAs easy_install and package_index are deprecated, the exploitation surface is reduced.\nHowever, it seems this could be exploited in a similar fashion like https://github.com/advisories/GHSA-r9hx-vwmv-q579, and as described by POC 4 in https://github.com/advisories/GHSA-cx63-2mw6-8hw5 report: via malicious URLs present on the pages of a package index.\n\n### Impact\nAn attacker would be allowed to write files to arbitrary locations on the filesystem with the permissions of the process running the Python code, which could escalate to RCE depending on the context.\n\n### References\nhttps://huntr.com/bounties/d6362117-ad57-4e83-951f-b8141c6e7ca5\nhttps://github.com/pypa/setuptools/issues/4946",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2025-47273"
+      ],
+      "fixed_versions": [
+        "78.1.1"
+      ],
+      "severity": "HIGH",
+      "published": "2025-05-19T16:52:43Z",
+      "repo": "pypa/setuptools",
+      "commit": "250a6d17978f9f6ac3ac887091f2d32886fbbb0b",
+      "source_url": "https://github.com/pypa/setuptools/commit/250a6d17978f9f6ac3ac887091f2d32886fbbb0b",
+      "patch_subject": "ATCH] Add a check to ensure the name resolves relative to the"
+    },
+    {
+      "id": "GHSA-cx63-2mw6-8hw5",
+      "package": "setuptools",
+      "summary": "setuptools vulnerable to Command Injection via package URL",
+      "details": "A vulnerability in the `package_index` module of pypa/setuptools versions up to 69.1.1 allows for remote code execution via its download functions. These functions, which are used to download packages from URLs provided by users or retrieved from package index servers, are susceptible to code injection. If these functions are exposed to user-controlled inputs, such as package URLs, they can execute arbitrary commands on the system. The issue is fixed in version 70.0.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2024-6345"
+      ],
+      "fixed_versions": [
+        "70.0.0"
+      ],
+      "severity": "HIGH",
+      "published": "2024-07-15T03:30:57Z",
+      "repo": "pypa/setuptools",
+      "commit": "88807c7062788254f654ea8c03427adc859321f0",
+      "source_url": "https://github.com/pypa/setuptools/commit/88807c7062788254f654ea8c03427adc859321f0",
+      "patch_subject": "ATCH 01/10] Remove pop_prefix parameter, unused."
+    },
+    {
+      "id": "GHSA-232r-66cg-79px",
+      "package": "paramiko",
+      "summary": "Paramiko not properly checking authentication before processing other requests",
+      "details": "transport.py in the SSH server implementation of Paramiko before 1.17.6, 1.18.x before 1.18.5, 2.0.x before 2.0.8, 2.1.x before 2.1.5, 2.2.x before 2.2.3, 2.3.x before 2.3.2, and 2.4.x before 2.4.1 does not properly check whether authentication is completed before processing other requests, as demonstrated by channel-open. A customized SSH client can simply skip the authentication step.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2018-7750"
+      ],
+      "fixed_versions": [
+        "1.17.6",
+        "1.18.5",
+        "2.0.8",
+        "2.1.5",
+        "2.2.3",
+        "2.3.2",
+        "2.4.1"
+      ],
+      "severity": "CRITICAL",
+      "published": "2018-07-12T20:29:30Z",
+      "repo": "paramiko/paramiko",
+      "commit": "fa29bd8446c8eab237f5187d28787727b4610516",
+      "source_url": "https://github.com/paramiko/paramiko/commit/fa29bd8446c8eab237f5187d28787727b4610516",
+      "patch_subject": "ATCH] Fixes CVE-2018-7750 / #1175"
+    },
+    {
+      "id": "GHSA-45x7-px36-x8w8",
+      "package": "paramiko",
+      "summary": "Prefix Truncation Attack against ChaCha20-Poly1305 and Encrypt-then-MAC aka Terrapin",
+      "details": "### Summary\n\nTerrapin is a prefix truncation attack targeting the SSH protocol. More precisely, Terrapin breaks the integrity of SSH's secure channel. By carefully adjusting the sequence numbers during the handshake, an attacker can remove an arbitrary amount of messages sent by the client or server at the beginning of the secure channel without the client or server noticing it.\n\n### Mitigations\n\nTo mitigate this protocol vulnerability, OpenSSH suggested a so-called \"strict kex\" which alters the SSH handshake to ensure a Man-in-the-Middle attacker cannot introduce unauthenticated messages as well as convey sequence number manipulation across handshakes.\n\n**Warning: To take effect, both the client and server must support this countermeasure.** \n\nAs a stop-gap measure, peers may also (temporarily) disable the affected algorithms and use unaffected alternatives like AES-GCM instead until patches are available.\n\n### Details\n\nThe SSH specifications of ChaCha20-Poly1305 (chacha20-poly1305@openssh.com) and Encrypt-then-MAC (*-etm@openssh.com MACs) are vulnerable against an arbitrary prefix truncation attack (a.k.a. Terrapin attack). This allows for an extension negotiation downgrade by stripping the SSH_MSG_EXT_INFO sent after the first message after SSH_MSG_NEWKEYS, downgrading security, and disabling attack countermeasures in some versions of OpenSSH. When targeting Encrypt-then-MAC, this attack requires the use of a CBC cipher to be practically exploitable due to the internal workings of the cipher mode. Additionally, this novel attack technique can be used to exploit previously unexploitable implementation flaws in a Man-in-the-Middle scenario.\n\nThe attack works by an attacker injecting an arbitrary number of SSH_MSG_IGNORE messages during the initial key exchange and consequently removing the same number of messages just after the initial key exchange has concluded. This is possible due to missing authentication of the excess SSH_MSG_IGNORE messages and the fact that the implicit sequence numbers used within the SSH protocol are only checked after the initial key exchange.\n\nIn the case of ChaCha20-Poly1305, the attack is guaranteed to work on every connection as this cipher does not maintain an internal state other than the message's sequence number. In the case of Encrypt-Then-MAC, practical exploitation requires the use of a CBC cipher; while theoretical integrity is broken for all ciphers when using this mode, message processing will fail at the application layer for CTR and stream ciphers.\n\nFor more details see [https://terrapin-attack.com](https://terrapin-attack.com). \n\n### Impact\n\nThis attack targets the specification of ChaCha20-Poly1305 (chacha20-poly1305@openssh.com) and Encrypt-then-MAC (*-etm@openssh.com), which are widely adopted by well-known SSH implementations and can be considered de-facto standard. These algorithms can be practically exploited; however, in the case of Encrypt-Then-MAC, we additionally require the use of a CBC cipher. As a consequence, this attack works against all well-behaving SSH implementations supporting either of those algorithms and can be used to downgrade (but not fully strip) connection security in case SSH extension negotiation (RFC8308) is supported. The attack may also enable attackers to exploit certain implementation flaws in a man-in-the-middle (MitM) scenario.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2023-48795"
+      ],
+      "fixed_versions": [
+        "0.0.0-20231218163308-9d2ee975ef9f",
+        "0.17.0",
+        "0.40.2",
+        "3.4.0"
+      ],
+      "severity": "MODERATE",
+      "published": "2023-12-18T19:22:09Z",
+      "repo": "TeraTermProject/teraterm",
+      "commit": "7279fbd6ef4d0c8bdd6a90af4ada2899d786eec0",
+      "source_url": "https://github.com/TeraTermProject/teraterm/commit/7279fbd6ef4d0c8bdd6a90af4ada2899d786eec0",
+      "patch_subject": "ATCH] =?UTF-8?q?Strict=20KEX=20=E5=AF=BE=E5=BF=9C=20(CVE-2023-4?="
+    },
+    {
+      "id": "GHSA-h8pj-cxx2-jfg2",
+      "package": "httpx",
+      "summary": "Improper Input Validation in httpx",
+      "details": "Encode OSS httpx <=1.0.0.beta0 is affected by improper input validation in `httpx.URL`, `httpx.Client` and some functions using `httpx.URL.copy_with`.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2021-41945"
+      ],
+      "fixed_versions": [
+        "0.23.0"
+      ],
+      "severity": "CRITICAL",
+      "published": "2022-04-29T00:00:25Z",
+      "repo": "encode/httpx",
+      "commit": "e9b0c85dd4f4e4469c57c4b38e5101fd12081b5c",
+      "source_url": "https://github.com/encode/httpx/commit/e9b0c85dd4f4e4469c57c4b38e5101fd12081b5c",
+      "patch_subject": "ATCH] Patch `copy_with` (#2185)"
+    },
+    {
+      "id": "GHSA-887w-45rq-vxgf",
+      "package": "sqlalchemy",
+      "summary": "SQLAlchemy vulnerable to SQL Injection via order_by parameter",
+      "details": "SQLAlchemy before 1.3.0b3 allows SQL Injection via the order_by parameter. The fix (commit 30307c4) was applied only to the main branch and was never backported to the 1.2.x release line; all 1.2.x versions remain vulnerable.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2019-7164"
+      ],
+      "fixed_versions": [
+        "1.3.0b3"
+      ],
+      "severity": "CRITICAL",
+      "published": "2019-04-16T15:50:41Z",
+      "repo": "sqlalchemy/sqlalchemy",
+      "commit": "30307c4616ad67c01ddae2e1e8e34fabf6028414",
+      "source_url": "https://github.com/sqlalchemy/sqlalchemy/commit/30307c4616ad67c01ddae2e1e8e34fabf6028414",
+      "patch_subject": "ATCH] Remove all remaining text() coercions and ensure identifiers"
+    },
+    {
+      "id": "GHSA-hfg2-wf6j-x53p",
+      "package": "sqlalchemy",
+      "summary": "SQLAlchemy vulnerable to SQL injection",
+      "details": "Multiple SQL injection vulnerabilities in SQLAlchemy before 0.7.0b4, as used in Keystone, allow remote attackers to execute arbitrary SQL commands via the (1) limit or (2) offset keyword to the select function, or unspecified vectors to the (3) select.limit or (4) select.offset function.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2012-0805"
+      ],
+      "fixed_versions": [
+        "0.7.0b4"
+      ],
+      "severity": "CRITICAL",
+      "published": "2022-05-14T03:49:27Z",
+      "repo": "sqlalchemy/sqlalchemy",
+      "commit": "51fea2e159ca93daa0bc8066a5c35d8436d99418",
+      "source_url": "https://github.com/sqlalchemy/sqlalchemy/commit/51fea2e159ca93daa0bc8066a5c35d8436d99418",
+      "patch_subject": "ATCH] - The limit/offset keywords to select() as well as the value"
+    },
+    {
+      "id": "GHSA-q4xr-rc97-m4xx",
+      "package": "celery",
+      "summary": "OS Command Injection in celery",
+      "details": "This affects the package celery before 5.2.2. It by default trusts the messages and metadata stored in backends (result stores). When reading task metadata from the backend, the data is deserialized. Given that an attacker can gain access to, or somehow manipulate the metadata within a celery backend, they could trigger a stored command injection vulnerability and potentially gain further access to the system.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2021-23727"
+      ],
+      "fixed_versions": [
+        "5.2.2"
+      ],
+      "severity": "HIGH",
+      "published": "2022-01-06T22:22:02Z",
+      "repo": "celery/celery",
+      "commit": "1f7ad7e6df1e02039b6ab9eec617d283598cad6b",
+      "source_url": "https://github.com/celery/celery/commit/1f7ad7e6df1e02039b6ab9eec617d283598cad6b",
+      "patch_subject": "ATCH] Fix CVE-2021-23727 (Stored Command Injection securtiy"
+    },
+    {
+      "id": "GHSA-rpc6-h455-3rx5",
+      "package": "celery",
+      "summary": "Celery local privilege escalation vulnerability",
+      "details": "Celery 2.1 and 2.2 before 2.2.8, 2.3 before 2.3.4, and 2.4 before 2.4.4 changes the effective id but not the real id during processing of the --uid and --gid arguments to celerybeat, celeryd_detach, celeryd-multi, and celeryev, which allows local users to gain privileges via vectors involving crafted code that is executed by the worker process.",
+      "ecosystem": "PyPI",
+      "cve_ids": [
+        "CVE-2011-4356"
+      ],
+      "fixed_versions": [
+        "2.2.8",
+        "2.3.4",
+        "2.4.4"
+      ],
+      "severity": "MODERATE",
+      "published": "2022-05-17T05:36:00Z",
+      "repo": "celery/celery",
+      "commit": "53514b158b743678d8993638be5920cd09ccc35c",
+      "source_url": "https://github.com/celery/celery/commit/53514b158b743678d8993638be5920cd09ccc35c",
+      "patch_subject": "ATCH] Root warning should use getuid not geteuid"
+    }
+  ]
+}
