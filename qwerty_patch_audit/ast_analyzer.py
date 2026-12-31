@@ -156,11 +156,11 @@ class QwertyAstAnalyzer:
         """
         guards: List[GuardCondition] = []
         seen = set()
-        hardening = (
-            "escape", "quote", "sanitize", "safe_load", "realpath", "abspath",
-            "commonpath", "resolve", "safe_join", "compare_digest", "token_",
-            "systemrandom", "check_auth", "is_safe", "validate", "limit", "clamp",
-            "isabs", "normpath", "getattr_static",
+        hardening_calls = (
+            "escape(", "quote(", "sanitize", "safe_load", "realpath(", "abspath(",
+            "commonpath(", "resolve(", "safe_join(", "compare_digest(", "token_",
+            "systemrandom(", "check_auth(", "is_safe(", "validate", "limit(", "clamp(",
+            "isabs(", "normpath(", "getattr_static(", "secrets.",
         )
         comparisons = ("==", "!=", ">=", "<=", " > ", " < ", " in ", " not in ", " is not ")
         for ln in lines:
@@ -170,7 +170,7 @@ class QwertyAstAnalyzer:
             low = text.lower()
             is_header = low.startswith(("if ", "elif ", "while ", "assert ", "raise "))
             has_cmp = any(op in text for op in comparisons)
-            has_hardening = any(tok in low for tok in hardening)
+            has_hardening = any(tok in low for tok in hardening_calls)
             if not (is_header or (has_cmp and ("untrusted" in low or "part" in low or "path" in low or "size" in low or "len(" in low)) or has_hardening):
                 continue
             seen.add(text)

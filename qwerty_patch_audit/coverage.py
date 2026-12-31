@@ -23,7 +23,9 @@ class QwertyCoverageVerifier:
         guard_formula, annotated = self.model.compile_guards(list(guards))
         modeled = sum(1 for g in annotated if g.translatable)
         unmodeled = len(annotated) - modeled
-        residual = z3.And(trigger, z3.Not(guard_formula))
+        # Symbols describe the post-patch state: G constrains that state to guard-satisfying
+        # executions, so a residual vulnerability exists iff Trigger AND Guard is satisfiable.
+        residual = z3.And(trigger, guard_formula)
         sat, counterexample = self.model.solve(residual)
 
         notes: List[str] = []
