@@ -51,8 +51,8 @@ PATTERN_RULES: Tuple[PatternRule, ...] = (
         calls=("isinstance", "startswith", "endswith", "re.fullmatch", "re.match", "check_"),
         strings=("invalid", "must be", "not allowed", "forbidden", "unexpected", "unsafe"),
         comparisons=(" in ", " not in ", " == ", " != ", " isinstance"),
-        kinds=("If", "Assert", "Raise"),
-        weights={"guard": 2.0, "raise": 1.5, "call": 1.2, "string": 0.8, "comparison": 1.0},
+        kinds=(),
+        weights={"guard": 0.4, "raise": 0.5, "call": 1.2, "string": 0.8, "comparison": 0.6},
     ),
     _rule(
         BOUNDARY_CHECK,
@@ -60,8 +60,8 @@ PATTERN_RULES: Tuple[PatternRule, ...] = (
         calls=("len", "min", "max", "clamp", "limit"),
         strings=("max_", "_limit", "too large", "too long", "exceed", "overflow"),
         comparisons=(" > ", " >= ", " < ", " <= "),
-        kinds=("If", "Raise"),
-        weights={"guard": 1.5, "comparison": 1.8, "call": 1.0, "string": 0.9},
+        kinds=(),
+        weights={"guard": 0.4, "comparison": 1.8, "call": 1.0, "string": 0.9},
     ),
     _rule(
         ESCAPING_SANITIZATION,
@@ -77,7 +77,7 @@ PATTERN_RULES: Tuple[PatternRule, ...] = (
         strings=("..", "commonpath", "realpath", "absolute", "device", "reserved", "con:", "nul:", "aux:"),
         comparisons=(" in ", " not in ", " == ", " != "),
         kinds=("If", "Raise"),
-        weights={"call": 2.0, "string": 1.2, "guard": 1.0, "comparison": 0.8},
+        weights={"call": 3.0, "string": 1.5, "guard": 0.5, "comparison": 0.8},
     ),
     _rule(
         ACCESS_CONTROL,

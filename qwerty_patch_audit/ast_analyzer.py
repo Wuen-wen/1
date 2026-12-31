@@ -62,8 +62,9 @@ class QwertyAstAnalyzer:
     @staticmethod
     def _continues(previous: str, current: str) -> bool:
         p = previous.rstrip()
-        return p.endswith(("\\", "(", "[", "{", ":")) or current.startswith(
-            (")", "]", "}", "and ", "or ", ".", "in ", "not in ")
+        return p.endswith(("\\", "(", "[", "{", " and", " or", " +", " -", " =")) or (
+            current.startswith((")", "]", "}", "and ", "or ", ".", "in ", "not in ", "% "))
+            and not current.lstrip().startswith(("if ", "return ", "raise ", "assert "))
         )
 
     def _analyze_group(self, group: Sequence[ChangedLine]) -> LineFeature:
@@ -82,14 +83,22 @@ class QwertyAstAnalyzer:
 
     @staticmethod
     def _parse_statement(text: str) -> Optional[ast.AST]:
-        for candidate in (text, text.rstrip(":") + ":" if not text.endswith(":") else text):
+        dedented = textwrap.dedent(text).strip()
+        candidates = [dedented]
+        if dedented.endswith(":"):
+            candidates.append(dedented + "\n    pass")
+        else:
+            candidates.append(dedented + ":")
+        for candidate in candidates:
             try:
-                return ast.parse(candidate).body[0]
+                mod = ast.parse(candidate)
+                if mod.body:
+                    return mod.body[0]
             except SyntaxError:
                 pass
         # A branch body without its header (e.g. "return False") can be wrapped
         try:
-            wrapped = textwrap.indent(text, "    ")
+            wrapped = textwrap.indent(dedented, "    ")
             mod = ast.parse("if True:\n" + wrapped)
             return mod.body[0].body[0] if mod.body[0].body else None
         except SyntaxError:
