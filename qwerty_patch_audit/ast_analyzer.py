@@ -89,11 +89,17 @@ class QwertyAstAnalyzer:
             expr = cst.parse_expression(text.split("#")[0].strip())
         except cst.ParserSyntaxError:
             return
-        for node in cst.walk(expr):
-            if isinstance(node, cst.Call):
+
+        class _Visitor(cst.CSTVisitor):
+            def visit_Call(self, node: cst.Call) -> None:
                 feature.calls.append(cst.Module([]).code_for_node(node.func).strip())
-            elif isinstance(node, cst.Name):
+
+            def visit_Name(self, node: cst.Name) -> None:
                 feature.names.append(node.value)
+
+        expr.visit(_Visitor())
+        feature.calls = list(dict.fromkeys(feature.calls))
+        feature.names = list(dict.fromkeys(feature.names))
 
     def _walk(self, node: ast.AST, f: LineFeature) -> None:
         f.ast_kind = type(node).__name__
