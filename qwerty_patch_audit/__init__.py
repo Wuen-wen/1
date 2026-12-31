@@ -1,13 +1,11 @@
 """Qwerty Patch Audit: security advisory fix-patch classification and coverage checking."""
 
-__version__ = "1.4.0"
+__version__ = "1.5.0"
 __all__ = ["__version__", "QwertyPatchAuditor"]
 
 
-class QwertyPatchAuditor:
-    """Top-level facade (skeleton, expanded in later iterations)."""
-
-    version = __version__
-
-    def __init__(self, config=None):
-        self.config = config
+def __getattr__(name):
+    if name == "QwertyPatchAuditor":
+        from .pipeline import QwertyPatchAuditor
+        return QwertyPatchAuditor
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
