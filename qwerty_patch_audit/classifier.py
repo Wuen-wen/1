@@ -6,21 +6,24 @@ from typing import Iterable, List, Optional, Sequence
 
 from .ast_analyzer import LineFeature
 from .models import Advisory, PatternHit
+from .noise_filter import QwertyNoiseFilter
 from .patterns import ADVISORY_PRIORS, score_features
 
 
 class QwertyPatternClassifier:
     """Combine AST evidence with weak advisory-text priors to label fix patches."""
 
-    def __init__(self, min_score: float = 1.0, prior_weight: float = 0.8):
+    def __init__(self, min_score: float = 1.0, prior_weight: float = 0.8, noise_filter=None):
         self.min_score = min_score
         self.prior_weight = prior_weight
+        self.noise_filter = noise_filter or QwertyNoiseFilter()
 
     def classify(
         self,
         features: Sequence[LineFeature],
         advisory: Optional[Advisory] = None,
     ) -> List[PatternHit]:
+        features = self.noise_filter.filter_features(features)
         hits = score_features(features)
         for hit in hits:
             if advisory is not None:
