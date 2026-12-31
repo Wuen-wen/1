@@ -40,6 +40,6 @@
   "modelable_patch_ratio": 0.6286,
   "avg_added_source_lines": 23.66,
   "avg_touched_source_files": 1.63,
-  "elapsed_seconds": 0.614,
-  "version": "1.9.0"
+  "elapsed_seconds": 0.595,
+  "version": "2.0.0"
 }

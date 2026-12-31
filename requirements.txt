@@ -1,4 +1,4 @@
-requests>=2.31,<3
-z3-solver>=4.12,<6
-libcst>=1.1,<2
-pytest>=8.0,<10
+requests==2.34.2
+z3-solver==5.5.0.0
+libcst==1.10.0
+pytest==9.2.0
