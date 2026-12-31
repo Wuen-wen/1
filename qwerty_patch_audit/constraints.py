@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import z3
 
 from .config import QwertyConfig
-from .models import Advisory
+from .models import Advisory, GuardCondition
 
 # Shared symbolic universe used by both trigger templates and compiled guards.
 BOOL_VARS: Tuple[str, ...] = (
@@ -91,6 +91,76 @@ class QwertyConstraintModel:
         if result == z3.unsat:
             return False, {}
         return False, {"error": str(result)}
+
+    def compile_guard(
+        self, guard: GuardCondition
+    ) -> Tuple[Optional[z3.BoolRef], GuardCondition]:
+        """Translate a syntactic guard into a constraint over the symbolic universe.
+
+        Unrecognized guards stay untranslatable so that coverage claims stay conservative.
+        """
+        s = self.symbols
+        line = guard.source_line
+        low = line.lower()
+        pred: Optional[z3.BoolRef] = None
+        note = ""
+
+        if any(tok in low for tok in ("commonpath", "realpath", "abspath", "safe_join", "resolve(", "normpath", "isabs")):
+            pred = z3.Not(s["outside_root"])
+            note = "path_containment_guard"
+        elif "'..'" in low or '".."' in low:
+            pred = z3.Not(s["has_traversal"])
+            note = "traversal_sequence_guard"
+        elif any(tok in low for tok in ("special device", "reserved", "con:", "nul:", "aux:", "device name")):
+            pred = z3.Not(s["special_device"])
+            note = "special_device_guard"
+        elif any(tok in low for tok in ("escape(", "quote(", "sanitize", "html.escape", "urlencode")):
+            pred = s["escaped"]
+            note = "escaping_guard"
+        elif any(tok in low for tok in ("safe_load", "safeloader", "object_hook", "check_depth")):
+            pred = z3.Not(s["unsafe_loader"])
+            note = "deserialization_guard"
+        elif any(tok in low for tok in ("compare_digest", "secrets.", "token_hex", "token_bytes", "systemrandom", "getrandom")):
+            pred = z3.And(z3.Not(s["weak_prng"]), z3.Not(s["weak_crypto"]))
+            note = "crypto_guard"
+        elif any(tok in low for tok in ("sandbox", "getattr_static", "is_safe", "safe_attr", "forbidden")):
+            pred = z3.And(z3.Not(s["sandbox_bypass"]), z3.Not(s["forbidden_attr"]))
+            note = "sandbox_guard"
+        elif any(tok in low for tok in ("check_auth", "authenticated", "permission", "trusted_origin", "trusted host")):
+            pred = z3.Or(s["authenticated"], s["trusted_origin"])
+            note = "access_control_guard"
+        elif any(tok in low for tok in ("len(", "max_", "limit", "too many", "too large", "exceed", "chunk_size", "n_frames", "max_fields", "client_max_size")):
+            import re
+            nums = [int(x) for x in re.findall(r"\b(\d{2,})\b", line)]
+            cap = z3.And(s["size"] <= s["limit"], s["limit"] == nums[0]) if nums else s["size"] <= s["limit"]
+            pred = z3.And(cap, s["limited"])
+            note = "resource_limit_guard"
+        elif any(tok in low for tok in ("isinstance", "startswith", "allowlist", "whitelist", "raise valueerror", "raise typeerror", "valid", "invalid")):
+            pred = s["validated"]
+            note = "validation_guard"
+
+        compiled = GuardCondition(
+            source_line=guard.source_line,
+            lineno=guard.lineno,
+            symbolic_predicate=z3.simplify(pred).sexpr() if pred is not None else "",
+            mapped_vars=[name for name, sym in s.items() if pred is not None and sym in z3.z3util.get_vars(pred)] if pred is not None else [],
+            translatable=pred is not None,
+            note=note or guard.note or "unmapped",
+        )
+        return pred, compiled
+
+    def compile_guards(
+        self, guards: Sequence[GuardCondition]
+    ) -> Tuple[z3.BoolRef, List[GuardCondition]]:
+        """Conjoin all translatable guards and annotate every guard."""
+        compiled_list: List[GuardCondition] = []
+        preds: List[z3.BoolRef] = []
+        for guard in guards:
+            pred, annotated = self.compile_guard(guard)
+            compiled_list.append(annotated)
+            if pred is not None:
+                preds.append(pred)
+        return (z3.And(*preds) if preds else z3.BoolVal(True)), compiled_list
 
     def _extract_model(self, model: z3.ModelRef) -> Dict[str, Any]:
         out: Dict[str, Any] = {}

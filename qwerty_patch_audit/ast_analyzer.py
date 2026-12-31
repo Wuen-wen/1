@@ -32,12 +32,24 @@ class LineFeature:
 class QwertyAstAnalyzer:
     """Turn added diff lines into structured syntactic features."""
 
+    @staticmethod
+    def _is_prose(stripped: str) -> bool:
+        if stripped.startswith(("#", '"""', "'''")) or '"""' in stripped or "'''" in stripped:
+            return True
+        code_marks = ("(", "=", "==", "!=", ">=", "<=", "->", "return ", "raise ", "assert ",
+                      "import ", "def ", "class ", "if ", "elif ", "for ", "while ", "with ",
+                      "and ", "or ", "not ", " in ", " is ", "[", "{", ";")
+        if any(mark in stripped for mark in code_marks):
+            return False
+        # Plain documentation sentences without any code marker
+        return True
+
     def features(self, lines: Sequence[ChangedLine]) -> List[LineFeature]:
         out: List[LineFeature] = []
         buffer: List[ChangedLine] = []
         for line in lines:
             stripped = line.text.strip()
-            if not stripped or stripped.startswith("#"):
+            if not stripped or self._is_prose(stripped):
                 continue
             if buffer and not self._continues(buffer[-1].text, stripped):
                 out.append(self._analyze_group(buffer))
@@ -129,12 +141,32 @@ class QwertyAstAnalyzer:
             setattr(f, key, list(dict.fromkeys(getattr(f, key))))
 
     def guard_conditions(self, lines: Sequence[ChangedLine]) -> List[GuardCondition]:
-        """Extract candidate guard conditions from added lines."""
+        """Extract candidate guard conditions directly from added lines.
+
+        Working line-by-line avoids losing conditions that span unchanged lines in a hunk.
+        """
         guards: List[GuardCondition] = []
-        for feat in self.features(lines):
-            cond = self._condition_from_feature(feat)
-            if cond:
-                guards.append(cond)
+        seen = set()
+        hardening = (
+            "escape", "quote", "sanitize", "safe_load", "realpath", "abspath",
+            "commonpath", "resolve", "safe_join", "compare_digest", "token_",
+            "systemrandom", "check_auth", "is_safe", "validate", "limit", "clamp",
+            "isabs", "normpath", "getattr_static",
+        )
+        comparisons = ("==", "!=", ">=", "<=", " > ", " < ", " in ", " not in ", " is not ")
+        for ln in lines:
+            text = ln.text.strip()
+            if not text or self._is_prose(text) or text in seen:
+                continue
+            low = text.lower()
+            is_header = low.startswith(("if ", "elif ", "while ", "assert ", "raise "))
+            has_cmp = any(op in text for op in comparisons)
+            has_hardening = any(tok in low for tok in hardening)
+            if not (is_header or (has_cmp and ("untrusted" in low or "part" in low or "path" in low or "size" in low or "len(" in low)) or has_hardening):
+                continue
+            seen.add(text)
+            note = "conditional_guard" if is_header else ("call_guard" if has_hardening else "comparison_guard")
+            guards.append(GuardCondition(source_line=text, lineno=ln.new_lineno, note=note))
         return guards
 
     @staticmethod
@@ -159,6 +191,15 @@ class QwertyAstAnalyzer:
         ):
             return GuardCondition(
                 source_line=text, lineno=feat.lineno, note="comparison_guard"
+            )
+        hardening = (
+            "escape", "quote", "sanitize", "safe_load", "realpath", "abspath",
+            "commonpath", "resolve", "safe_join", "compare_digest", "token_",
+            "SystemRandom", "check_auth", "is_safe", "validate", "limit", "clamp",
+        )
+        if any(tok.lower() in " ".join(feat.calls).lower() for tok in hardening):
+            return GuardCondition(
+                source_line=text, lineno=feat.lineno, note="call_guard"
             )
         return None
 
