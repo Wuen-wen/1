@@ -35,6 +35,7 @@ class Advisory(QwertyModel):
     repo: str = ""          # "owner/name"
     commit: str = ""        # 40-hex fix commit SHA
     source_url: str = ""
+    patch_subject: str = ""
 
     def validate(self) -> None:
         if not self.id or not self.package:
