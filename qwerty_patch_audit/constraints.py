@@ -105,7 +105,7 @@ class QwertyConstraintModel:
         pred: Optional[z3.BoolRef] = None
         note = ""
 
-        if any(tok in low for tok in ("commonpath", "realpath", "abspath", "safe_join", "resolve(", "normpath", "isabs")):
+        if any(tok in low for tok in ("commonpath", "realpath", "abspath", "safe_join", "resolve(", "normpath", "isabs", "is_absolute_url")):
             pred = z3.Not(s["outside_root"])
             note = "path_containment_guard"
         elif "'..'" in low or '".."' in low:
@@ -126,7 +126,7 @@ class QwertyConstraintModel:
         elif any(tok in low for tok in ("sandbox", "getattr_static", "is_safe", "safe_attr", "forbidden")):
             pred = z3.And(z3.Not(s["sandbox_bypass"]), z3.Not(s["forbidden_attr"]))
             note = "sandbox_guard"
-        elif any(tok in low for tok in ("check_auth", "authenticated", "permission", "trusted_origin", "trusted host")):
+        elif any(tok in low for tok in ("check_auth", "authenticated", "permission", "trusted_origin", "trusted", "getuid", "superuser", "privilege")):
             pred = z3.Or(s["authenticated"], s["trusted_origin"])
             note = "access_control_guard"
         elif any(tok in low for tok in ("len(", "max_", "limit", "too many", "too large", "exceed", "chunk_size", "n_frames", "max_fields", "client_max_size")):

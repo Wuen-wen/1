@@ -21,96 +21,37 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 4.0,
-        "confidence": 0.571,
-        "evidence": [
-          "if not hasattr(obj, name): /     return environment.undefined(obj=obj, name=name)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
         "score": 4.0,
         "confidence": 0.571,
         "evidence": [
           "getattr_static(obj, name)",
-          "if not hasattr(obj, name): /     return environment.undefined(obj=obj, name=name)"
+          "if not hasattr(obj, name):"
         ],
         "reasons": [
           "call",
           "ast:If",
           "advisory_prior:sandbox"
         ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 3.0,
-        "confidence": 0.5,
-        "evidence": [
-          "if not hasattr(obj, name): /     return environment.undefined(obj=obj, name=name)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 1.0,
-        "confidence": 0.25,
-        "evidence": [
-          "if not hasattr(obj, name): /     return environment.undefined(obj=obj, name=name)"
-        ],
-        "reasons": [
-          "ast:If"
-        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "SANDBOX_ESCAPE",
     "coverage": {
       "trigger_family": "SANDBOX_ESCAPE",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     forbidden_attr\n     sandbox_bypass)",
       "guard_formula": "(and (not sandbox_bypass) (not forbidden_attr))",
-      "verdict": "UNCOVERED",
-      "patch_effect": "INEFFECTIVE",
-      "counterexample": {
-        "untrusted": true,
-        "reaches_sink": true,
-        "has_traversal": false,
-        "outside_root": false,
-        "special_device": false,
-        "escaped": false,
-        "forbidden_attr": true,
-        "sandbox_bypass": true,
-        "unsafe_loader": false,
-        "weak_prng": false,
-        "weak_crypto": false,
-        "authenticated": false,
-        "trusted_origin": false,
-        "guarded": false,
-        "validated": false,
-        "contained": false,
-        "limited": false,
-        "size": 0,
-        "limit": 1,
-        "depth": 0,
-        "max_depth": 1,
-        "count": 0,
-        "max_count": 1
-      },
-      "modeled_guards": 2,
+      "verdict": "PARTIAL_COVERED",
+      "patch_effect": "PARTIAL",
+      "counterexample": {},
+      "modeled_guards": 1,
       "unmodeled_guards": 2,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "2 guard(s) outside the symbolic abstraction; coverage conservative",
-        "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 0, 'limit': 1})"
+        "compiled guards block the modeled trigger, but unmodeled guards remain",
+        "negative control sat; positive control partial due to unmodeled guards"
       ]
     },
     "commit_subject": "ATCH] attr filter uses env.getattr",
@@ -139,71 +80,102 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 5.0,
-        "confidence": 0.625,
-        "evidence": [
-          "if os.name == 'n': /     return tmpdir"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "comparison"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 3.0,
-        "confidence": 0.5,
-        "evidence": [
-          "if os.name == 'n': /     return tmpdir"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 1.8,
-        "confidence": 0.375,
-        "evidence": [
-          "if os.name == 'n': /     return tmpdir"
-        ],
-        "reasons": [
-          "ast:If",
-          "comparison"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
-        "score": 2.0,
-        "confidence": 0.4,
+        "score": 4.4,
+        "confidence": 0.595,
         "evidence": [
-          "if os.name == 'n': /     return tmpdir"
+          "if os.name == 'n':",
+          "if not hasattr(os, 'getuid'):",
+          "if e.errno != errno.EEXIST:"
         ],
         "reasons": [
           "ast:If",
           "advisory_prior:privilege"
         ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 3.1,
+        "confidence": 0.508,
+        "evidence": [
+          "if os.name == 'n':",
+          "if not hasattr(os, 'getuid'):",
+          "if e.errno != errno.EEXIST:"
+        ],
+        "reasons": [
+          "ast:If",
+          "comparison"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 2.4,
+        "confidence": 0.444,
+        "evidence": [
+          "if os.name == 'n':",
+          "if not hasattr(os, 'getuid'):",
+          "if e.errno != errno.EEXIST:"
+        ],
+        "reasons": [
+          "guard",
+          "comparison"
+        ]
+      },
+      {
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 2.4,
+        "confidence": 0.444,
+        "evidence": [
+          "if os.name == 'n':",
+          "if not hasattr(os, 'getuid'):",
+          "if e.errno != errno.EEXIST:"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "RESOURCE_LIMIT",
+        "score": 2.4,
+        "confidence": 0.444,
+        "evidence": [
+          "if os.name == 'n':",
+          "if not hasattr(os, 'getuid'):",
+          "if e.errno != errno.EEXIST:"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 1.2,
+        "confidence": 0.286,
+        "evidence": [
+          "if os.name == 'n':",
+          "if not hasattr(os, 'getuid'):",
+          "if e.errno != errno.EEXIST:"
+        ],
+        "reasons": [
+          "guard"
+        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "AUTH_BYPASS",
     "coverage": {
       "trigger_family": "AUTH_BYPASS",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     reaches_sink\n     (not authenticated)\n     (not trusted_origin))",
-      "guard_formula": "true",
+      "guard_formula": "(or authenticated trusted_origin)",
       "verdict": "PARTIAL_COVERED",
       "patch_effect": "PARTIAL",
       "counterexample": {},
-      "modeled_guards": 0,
-      "unmodeled_guards": 5,
+      "modeled_guards": 1,
+      "unmodeled_guards": 4,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
-        "no guard could be translated into the symbolic model",
-        "5 guard(s) outside the symbolic abstraction; coverage conservative",
+        "4 guard(s) outside the symbolic abstraction; coverage conservative",
         "compiled guards block the modeled trigger, but unmodeled guards remain",
         "negative control sat; positive control partial due to unmodeled guards"
       ]
@@ -232,48 +204,50 @@
       "source_url": "https://github.com/pallets/werkzeug/commit/f407712fdc60a09c2b3f4fe7db557703e5d9338d",
       "patch_subject": "ATCH] safe_join prevents Windows special device names in"
     },
-    "classifications": [],
-    "primary_pattern": "UNKNOWN",
+    "classifications": [
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 4.3,
+        "confidence": 0.589,
+        "evidence": [
+          "if not part:",
+          "part = posixpath.normpath(part)"
+        ],
+        "reasons": [
+          "ast:If",
+          "call",
+          "advisory_prior:special device"
+        ]
+      },
+      {
+        "pattern": "ACCESS_CONTROL",
+        "score": 1.2,
+        "confidence": 0.286,
+        "evidence": [
+          "if not part:"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      }
+    ],
+    "primary_pattern": "PATH_CONTAINMENT",
     "trigger_family": "SPECIAL_DEVICE",
     "coverage": {
       "trigger_family": "SPECIAL_DEVICE",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     special_device)",
-      "guard_formula": "(and (not outside_root) (not special_device) (not has_traversal))",
-      "verdict": "UNCOVERED",
-      "patch_effect": "INEFFECTIVE",
-      "counterexample": {
-        "untrusted": true,
-        "reaches_sink": true,
-        "has_traversal": false,
-        "outside_root": false,
-        "special_device": true,
-        "escaped": false,
-        "forbidden_attr": false,
-        "sandbox_bypass": false,
-        "unsafe_loader": false,
-        "weak_prng": false,
-        "weak_crypto": false,
-        "authenticated": false,
-        "trusted_origin": false,
-        "guarded": false,
-        "validated": false,
-        "contained": false,
-        "limited": false,
-        "size": 0,
-        "limit": 1,
-        "depth": 0,
-        "max_depth": 1,
-        "count": 0,
-        "max_count": 1
-      },
-      "modeled_guards": 5,
-      "unmodeled_guards": 5,
+      "guard_formula": "(and (not outside_root)\n     (not special_device)\n     (or authenticated trusted_origin)\n     (not has_traversal))",
+      "verdict": "PARTIAL_COVERED",
+      "patch_effect": "PARTIAL",
+      "counterexample": {},
+      "modeled_guards": 6,
+      "unmodeled_guards": 4,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
-        "5 guard(s) outside the symbolic abstraction; coverage conservative",
-        "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 0, 'limit': 1})"
+        "4 guard(s) outside the symbolic abstraction; coverage conservative",
+        "compiled guards block the modeled trigger, but unmodeled guards remain",
+        "negative control sat; positive control partial due to unmodeled guards"
       ]
     },
     "commit_subject": "ATCH] safe_join prevents Windows special device names in",
@@ -302,18 +276,6 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 4.0,
-        "confidence": 0.571,
-        "evidence": [
-          "assert request.host  # will raise 400 error if not trusted"
-        ],
-        "reasons": [
-          "ast:Assert",
-          "guard"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
         "score": 3.2,
         "confidence": 0.516,
@@ -325,37 +287,48 @@
           "ast:Assert",
           "call"
         ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 1.5,
-        "confidence": 0.333,
-        "evidence": [
-          "assert request.host  # will raise 400 error if not trusted"
-        ],
-        "reasons": [
-          "guard"
-        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "GENERIC_UNTRUSTED",
     "coverage": {
       "trigger_family": "GENERIC_UNTRUSTED",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (not guarded))",
-      "guard_formula": "true",
-      "verdict": "PARTIAL_COVERED",
-      "patch_effect": "PARTIAL",
-      "counterexample": {},
-      "modeled_guards": 0,
-      "unmodeled_guards": 1,
+      "guard_formula": "(or authenticated trusted_origin)",
+      "verdict": "UNCOVERED",
+      "patch_effect": "INEFFECTIVE",
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": true,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
+      "modeled_guards": 1,
+      "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
-        "no guard could be translated into the symbolic model",
-        "1 guard(s) outside the symbolic abstraction; coverage conservative",
-        "compiled guards block the modeled trigger, but unmodeled guards remain",
-        "negative control sat; positive control partial due to unmodeled guards"
+        "residual trigger remains satisfiable under compiled guards",
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 0, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH 1/2] restrict debugger trusted hosts",
@@ -391,13 +364,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": false,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -427,90 +425,106 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 17.2,
-        "confidence": 0.851,
-        "evidence": [
-          "if typing.TYPE_CHECKING: /     from .models import PreparedRequest",
-          "if verify is False: /     cert_reqs = \"CERT_NONE\"",
-          "if isinstance(verify, str): /     pool_kwargs[\"ca_certs\"] = verify",
-          "if proxy: /     proxy = prepend_scheme_if_needed(proxy, \"http\")"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "call"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 12.0,
-        "confidence": 0.8,
-        "evidence": [
-          "if typing.TYPE_CHECKING: /     from .models import PreparedRequest",
-          "if verify is False: /     cert_reqs = \"CERT_NONE\"",
-          "if isinstance(verify, str): /     pool_kwargs[\"ca_certs\"] = verify",
-          "if proxy: /     proxy = prepend_scheme_if_needed(proxy, \"http\")"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
-        "score": 4.8,
-        "confidence": 0.615,
+        "score": 7.2,
+        "confidence": 0.706,
         "evidence": [
-          "if typing.TYPE_CHECKING: /     from .models import PreparedRequest",
-          "if verify is False: /     cert_reqs = \"CERT_NONE\"",
-          "if isinstance(verify, str): /     pool_kwargs[\"ca_certs\"] = verify",
-          "if proxy: /     proxy = prepend_scheme_if_needed(proxy, \"http\")"
+          "if typing.TYPE_CHECKING:",
+          "if verify is False:",
+          "if isinstance(verify, str):",
+          "raise InvalidURL(e, request=request)",
+          "if proxy:",
+          "if not proxy_url.host:"
         ],
         "reasons": [
-          "ast:If"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 4.0,
-        "confidence": 0.571,
-        "evidence": [
-          "if typing.TYPE_CHECKING: /     from .models import PreparedRequest",
-          "if verify is False: /     cert_reqs = \"CERT_NONE\"",
-          "if isinstance(verify, str): /     pool_kwargs[\"ca_certs\"] = verify",
-          "if proxy: /     proxy = prepend_scheme_if_needed(proxy, \"http\")"
-        ],
-        "reasons": [
-          "ast:If"
+          "ast:If",
+          "ast:Raise"
         ]
       },
       {
         "pattern": "DESERIALIZATION_GUARD",
-        "score": 3.2,
-        "confidence": 0.516,
+        "score": 4.8,
+        "confidence": 0.615,
         "evidence": [
-          "if typing.TYPE_CHECKING: /     from .models import PreparedRequest",
-          "if verify is False: /     cert_reqs = \"CERT_NONE\"",
-          "if isinstance(verify, str): /     pool_kwargs[\"ca_certs\"] = verify",
-          "if proxy: /     proxy = prepend_scheme_if_needed(proxy, \"http\")"
+          "if typing.TYPE_CHECKING:",
+          "if verify is False:",
+          "if isinstance(verify, str):",
+          "raise InvalidURL(e, request=request)",
+          "if proxy:",
+          "if not proxy_url.host:"
         ],
         "reasons": [
-          "ast:If"
+          "ast:If",
+          "ast:Raise"
         ]
       },
       {
         "pattern": "RESOURCE_LIMIT",
-        "score": 3.2,
-        "confidence": 0.516,
+        "score": 4.8,
+        "confidence": 0.615,
         "evidence": [
-          "if typing.TYPE_CHECKING: /     from .models import PreparedRequest",
-          "if verify is False: /     cert_reqs = \"CERT_NONE\"",
-          "if isinstance(verify, str): /     pool_kwargs[\"ca_certs\"] = verify",
-          "if proxy: /     proxy = prepend_scheme_if_needed(proxy, \"http\")"
+          "if typing.TYPE_CHECKING:",
+          "if verify is False:",
+          "if isinstance(verify, str):",
+          "raise InvalidURL(e, request=request)",
+          "if proxy:",
+          "if not proxy_url.host:"
         ],
         "reasons": [
-          "ast:If"
+          "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 3.7,
+        "confidence": 0.552,
+        "evidence": [
+          "if typing.TYPE_CHECKING:",
+          "if verify is False:",
+          "if isinstance(verify, str):",
+          "raise InvalidURL(e, request=request)",
+          "if proxy:",
+          "if not proxy_url.host:"
+        ],
+        "reasons": [
+          "guard",
+          "call",
+          "raise"
+        ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 3.0,
+        "confidence": 0.5,
+        "evidence": [
+          "if typing.TYPE_CHECKING:",
+          "if verify is False:",
+          "if isinstance(verify, str):",
+          "raise InvalidURL(e, request=request)",
+          "if proxy:",
+          "if not proxy_url.host:"
+        ],
+        "reasons": [
+          "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 2.5,
+        "confidence": 0.455,
+        "evidence": [
+          "if typing.TYPE_CHECKING:",
+          "if verify is False:",
+          "if isinstance(verify, str):",
+          "raise InvalidURL(e, request=request)",
+          "if proxy:",
+          "if not proxy_url.host:"
+        ],
+        "reasons": [
+          "guard",
+          "raise"
         ]
       },
       {
@@ -523,7 +537,7 @@
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "WEAK_CRYPTO",
     "coverage": {
       "trigger_family": "WEAK_CRYPTO",
@@ -546,7 +560,7 @@
         "authenticated": false,
         "trusted_origin": false,
         "guarded": false,
-        "validated": false,
+        "validated": true,
         "contained": false,
         "limited": false,
         "size": 0,
@@ -592,109 +606,113 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 46.2,
-        "confidence": 0.939,
+        "pattern": "ACCESS_CONTROL",
+        "score": 26.4,
+        "confidence": 0.898,
         "evidence": [
-          "if extras is None: /     extras = \"socks,zstd,h2\" if free_threading else \"socks,brotli,zstd,h2\"",
-          "if extra_dependencies: /     session.install(*extra_dependencies)",
-          "if original_max_length < 0: /     max_length = 0",
-          "def decompress(self, data: bytes, max_length: int = -1) -> bytes: /     if self._state == GzipDecoderState.SWALLOW_DATA: /         return by",
-          "if max_length == 0: /     self._unconsumed_tail += data",
-          "if not self._obj.needs_input: /     self._obj = zstd.ZstdDecompressor()"
+          "if extras is None:",
+          "if extra_dependencies:",
+          "raise NotImplementedError()",
+          "if not data and not self._obj.unconsumed_tail:",
+          "if original_max_length < 0:",
+          "if self._state == GzipDecoderState.SWALLOW_DATA:"
         ],
         "reasons": [
           "ast:If",
-          "guard",
-          "comparison",
-          "call"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 42.9,
-        "confidence": 0.935,
-        "evidence": [
-          "if extras is None: /     extras = \"socks,zstd,h2\" if free_threading else \"socks,brotli,zstd,h2\"",
-          "if extra_dependencies: /     session.install(*extra_dependencies)",
-          "if original_max_length < 0: /     max_length = 0",
-          "if max_length == 0: /     self._unconsumed_tail += data",
-          "def decompress(self, data: bytes, max_length: int = -1) -> bytes: /         if max_length > 0: /             return self._decompress(data, o",
-          "length = len(part)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "comparison",
-          "call"
+          "ast:Raise"
         ]
       },
       {
         "pattern": "RESOURCE_LIMIT",
-        "score": 14.6,
-        "confidence": 0.83,
+        "score": 26.6,
+        "confidence": 0.899,
         "evidence": [
-          "if extras is None: /     extras = \"socks,zstd,h2\" if free_threading else \"socks,brotli,zstd,h2\"",
-          "if extra_dependencies: /     session.install(*extra_dependencies)",
-          "if original_max_length < 0: /     max_length = 0",
-          "if max_length == 0: /     self._unconsumed_tail += data",
-          "setattr(self, \"_decompress\", self._obj.decompress)",
-          "setattr(self, \"_decompress\", self._obj.process)"
+          "if extras is None:",
+          "if extra_dependencies:",
+          "raise NotImplementedError()",
+          "if not data and not self._obj.unconsumed_tail:",
+          "if original_max_length < 0:",
+          "if self._state == GzipDecoderState.SWALLOW_DATA:"
         ],
         "reasons": [
           "ast:If",
+          "ast:Raise",
           "comparison",
           "string",
           "advisory_prior:memory"
         ]
       },
       {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 12.4,
-        "confidence": 0.805,
+        "pattern": "BOUNDARY_CHECK",
+        "score": 25.4,
+        "confidence": 0.894,
         "evidence": [
-          "if extras is None: /     extras = \"socks,zstd,h2\" if free_threading else \"socks,brotli,zstd,h2\"",
-          "if extra_dependencies: /     session.install(*extra_dependencies)",
-          "if original_max_length < 0: /     max_length = 0",
-          "def decompress(self, data: bytes, max_length: int = -1) -> bytes: /     if self._state == GzipDecoderState.SWALLOW_DATA: /         return by",
-          "if max_length == 0: /     self._unconsumed_tail += data",
-          "if not self._obj.needs_input: /     self._obj = zstd.ZstdDecompressor()"
+          "if extras is None:",
+          "if extra_dependencies:",
+          "raise NotImplementedError()",
+          "if not data and not self._obj.unconsumed_tail:",
+          "if original_max_length < 0:",
+          "if self._state == GzipDecoderState.SWALLOW_DATA:"
         ],
         "reasons": [
-          "ast:If",
-          "comparison"
-        ]
-      },
-      {
-        "pattern": "ACCESS_CONTROL",
-        "score": 12.0,
-        "confidence": 0.8,
-        "evidence": [
-          "if extras is None: /     extras = \"socks,zstd,h2\" if free_threading else \"socks,brotli,zstd,h2\"",
-          "if extra_dependencies: /     session.install(*extra_dependencies)",
-          "if original_max_length < 0: /     max_length = 0",
-          "if max_length == 0: /     self._unconsumed_tail += data",
-          "if not self._obj.needs_input: /     self._obj = zstd.ZstdDecompressor()",
-          "if part_length := len(part): /     data_parts.append(part)"
-        ],
-        "reasons": [
-          "ast:If"
+          "guard",
+          "raise",
+          "comparison",
+          "call"
         ]
       },
       {
         "pattern": "DESERIALIZATION_GUARD",
-        "score": 8.0,
-        "confidence": 0.727,
+        "score": 17.6,
+        "confidence": 0.854,
         "evidence": [
-          "if extras is None: /     extras = \"socks,zstd,h2\" if free_threading else \"socks,brotli,zstd,h2\"",
-          "if extra_dependencies: /     session.install(*extra_dependencies)",
-          "if original_max_length < 0: /     max_length = 0",
-          "if max_length == 0: /     self._unconsumed_tail += data",
-          "if not self._obj.needs_input: /     self._obj = zstd.ZstdDecompressor()",
-          "if part_length := len(part): /     data_parts.append(part)"
+          "if extras is None:",
+          "if extra_dependencies:",
+          "raise NotImplementedError()",
+          "if not data and not self._obj.unconsumed_tail:",
+          "if original_max_length < 0:",
+          "if self._state == GzipDecoderState.SWALLOW_DATA:"
         ],
         "reasons": [
-          "ast:If"
+          "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 13.4,
+        "confidence": 0.817,
+        "evidence": [
+          "if extras is None:",
+          "if extra_dependencies:",
+          "raise NotImplementedError()",
+          "if not data and not self._obj.unconsumed_tail:",
+          "if original_max_length < 0:",
+          "if self._state == GzipDecoderState.SWALLOW_DATA:"
+        ],
+        "reasons": [
+          "ast:If",
+          "ast:Raise",
+          "comparison"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 12.4,
+        "confidence": 0.805,
+        "evidence": [
+          "if extras is None:",
+          "if extra_dependencies:",
+          "raise NotImplementedError()",
+          "if not data and not self._obj.unconsumed_tail:",
+          "if original_max_length < 0:",
+          "if self._state == GzipDecoderState.SWALLOW_DATA:"
+        ],
+        "reasons": [
+          "guard",
+          "raise",
+          "comparison",
+          "call"
         ]
       },
       {
@@ -707,7 +725,7 @@
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "RESOURCE_LIMIT",
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
@@ -733,21 +751,21 @@
         "validated": false,
         "contained": false,
         "limited": true,
-        "size": 2,
+        "size": 1,
         "limit": 1,
         "depth": 1,
         "max_depth": 1,
-        "count": 1,
+        "count": 2,
         "max_count": 1
       },
-      "modeled_guards": 16,
+      "modeled_guards": 14,
       "unmodeled_guards": 15,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "15 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 2, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] Merge commit from fork",
@@ -794,13 +812,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": false,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -831,11 +874,15 @@
     "classifications": [
       {
         "pattern": "PATH_CONTAINMENT",
-        "score": 9.8,
-        "confidence": 0.766,
+        "score": 19.9,
+        "confidence": 0.869,
         "evidence": [
-          "if type(settings) is dict: /     for key in settings: /         if key in _warnings_enabled: /             _warnings_enabled[key] = settings",
-          "Resolver.__init__(self)"
+          "if settings is None:",
+          "if type(settings) is dict:",
+          "if key in _warnings_enabled:",
+          "if _warnings_enabled['YAMLLoadWarning'] is False:",
+          "if Loader is None:",
+          "if unsafe:"
         ],
         "reasons": [
           "ast:If",
@@ -844,31 +891,33 @@
         ]
       },
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 7.4,
-        "confidence": 0.712,
+        "pattern": "ACCESS_CONTROL",
+        "score": 15.0,
+        "confidence": 0.833,
         "evidence": [
-          "if type(settings) is dict: /     for key in settings: /         if key in _warnings_enabled: /             _warnings_enabled[key] = settings",
+          "if settings is None:",
+          "if type(settings) is dict:",
+          "if key in _warnings_enabled:",
+          "if _warnings_enabled['YAMLLoadWarning'] is False:",
           "\"default Loader is unsafe. Please read \"",
-          "__all__ = ['BaseLoader', 'FullLoader', 'SafeLoader', 'Loader', 'UnsafeLoader']"
+          "if Loader is None:"
         ],
         "reasons": [
           "ast:If",
-          "guard",
-          "comparison",
-          "string",
-          "advisory_prior:improper input validation"
+          "string"
         ]
       },
       {
         "pattern": "DESERIALIZATION_GUARD",
-        "score": 4.6,
-        "confidence": 0.605,
+        "score": 13.6,
+        "confidence": 0.819,
         "evidence": [
-          "if type(settings) is dict: /     for key in settings: /         if key in _warnings_enabled: /             _warnings_enabled[key] = settings",
+          "if settings is None:",
+          "if type(settings) is dict:",
+          "if key in _warnings_enabled:",
+          "if _warnings_enabled['YAMLLoadWarning'] is False:",
           "\"default Loader is unsafe. Please read \"",
-          "\"https://msg.pyyaml.org/load for full details.\"",
-          "__all__ = ['BaseLoader', 'FullLoader', 'SafeLoader', 'Loader', 'UnsafeLoader']"
+          "\"https://msg.pyyaml.org/load for full details.\""
         ],
         "reasons": [
           "ast:If",
@@ -877,29 +926,55 @@
         ]
       },
       {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 3.0,
-        "confidence": 0.5,
+        "pattern": "INPUT_VALIDATION",
+        "score": 9.8,
+        "confidence": 0.766,
         "evidence": [
-          "if type(settings) is dict: /     for key in settings: /         if key in _warnings_enabled: /             _warnings_enabled[key] = settings"
+          "if settings is None:",
+          "if type(settings) is dict:",
+          "if key in _warnings_enabled:",
+          "if _warnings_enabled['YAMLLoadWarning'] is False:",
+          "\"default Loader is unsafe. Please read \"",
+          "if Loader is None:"
         ],
         "reasons": [
-          "ast:If",
-          "guard"
+          "guard",
+          "comparison",
+          "string",
+          "call",
+          "advisory_prior:improper input validation"
         ]
       },
       {
-        "pattern": "ACCESS_CONTROL",
-        "score": 3.0,
-        "confidence": 0.5,
+        "pattern": "RESOURCE_LIMIT",
+        "score": 8.8,
+        "confidence": 0.746,
         "evidence": [
-          "if type(settings) is dict: /     for key in settings: /         if key in _warnings_enabled: /             _warnings_enabled[key] = settings",
-          "\"default Loader is unsafe. Please read \"",
-          "__all__ = ['BaseLoader', 'FullLoader', 'SafeLoader', 'Loader', 'UnsafeLoader']"
+          "if settings is None:",
+          "if type(settings) is dict:",
+          "if key in _warnings_enabled:",
+          "if _warnings_enabled['YAMLLoadWarning'] is False:",
+          "if Loader is None:",
+          "if unsafe:"
         ],
         "reasons": [
-          "ast:If",
-          "string"
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 4.4,
+        "confidence": 0.595,
+        "evidence": [
+          "if settings is None:",
+          "if type(settings) is dict:",
+          "if key in _warnings_enabled:",
+          "if _warnings_enabled['YAMLLoadWarning'] is False:",
+          "if Loader is None:",
+          "if unsafe:"
+        ],
+        "reasons": [
+          "guard"
         ]
       }
     ],
@@ -920,7 +995,7 @@
         "escaped": false,
         "forbidden_attr": false,
         "sandbox_bypass": false,
-        "unsafe_loader": true,
+        "unsafe_loader": false,
         "weak_prng": false,
         "weak_crypto": false,
         "authenticated": false,
@@ -936,14 +1011,14 @@
         "count": 0,
         "max_count": 1
       },
-      "modeled_guards": 5,
-      "unmodeled_guards": 15,
+      "modeled_guards": 3,
+      "unmodeled_guards": 11,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
-        "15 guard(s) outside the symbolic abstraction; coverage conservative",
+        "11 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': True, 'size': 0, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 0, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] Deprecate/warn usage of yaml.load(input)",
@@ -979,13 +1054,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -1015,12 +1115,66 @@
     },
     "classifications": [
       {
-        "pattern": "RESOURCE_LIMIT",
+        "pattern": "ACCESS_CONTROL",
+        "score": 2.4,
+        "confidence": 0.444,
+        "evidence": [
+          "if self.__next == 0 and self._n_frames is None:",
+          "if not hasattr(self, \"is_animated\"):"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 1.8,
+        "confidence": 0.375,
+        "evidence": [
+          "if self.__next == 0 and self._n_frames is None:",
+          "if not hasattr(self, \"is_animated\"):"
+        ],
+        "reasons": [
+          "ast:If",
+          "comparison"
+        ]
+      },
+      {
+        "pattern": "DESERIALIZATION_GUARD",
         "score": 1.6,
         "confidence": 0.348,
-        "evidence": [],
+        "evidence": [
+          "if self.__next == 0 and self._n_frames is None:",
+          "if not hasattr(self, \"is_animated\"):"
+        ],
         "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "RESOURCE_LIMIT",
+        "score": 3.2,
+        "confidence": 0.516,
+        "evidence": [
+          "if self.__next == 0 and self._n_frames is None:",
+          "if not hasattr(self, \"is_animated\"):"
+        ],
+        "reasons": [
+          "ast:If",
           "advisory_prior:memory,infinite loop"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 1.4,
+        "confidence": 0.318,
+        "evidence": [
+          "if self.__next == 0 and self._n_frames is None:",
+          "if not hasattr(self, \"is_animated\"):"
+        ],
+        "reasons": [
+          "guard",
+          "comparison"
         ]
       }
     ],
@@ -1028,7 +1182,7 @@
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
-      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= count max_count))\n         (not (<= size limit))\n         (not (<= depth max_depth))))",
+      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= depth max_depth))\n         (not (<= count max_count))\n         (not (<= size limit))))",
       "guard_formula": "(and (<= size limit) limited)",
       "verdict": "UNCOVERED",
       "patch_effect": "INEFFECTIVE",
@@ -1050,11 +1204,11 @@
         "validated": false,
         "contained": false,
         "limited": true,
-        "size": 2,
+        "size": 1,
         "limit": 1,
         "depth": 1,
         "max_depth": 1,
-        "count": 1,
+        "count": 2,
         "max_count": 1
       },
       "modeled_guards": 1,
@@ -1064,7 +1218,7 @@
       "notes": [
         "1 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 2, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] Do not change MicImageFile _n_frames or is_animated in",
@@ -1106,17 +1260,42 @@
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
-      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= count max_count))\n         (not (<= size limit))\n         (not (<= depth max_depth))))",
+      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= size limit))\n         (not (<= count max_count))\n         (not (<= depth max_depth))))",
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 1,
+        "limit": 1,
+        "depth": 1,
+        "max_depth": 1,
+        "count": 2,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -1147,39 +1326,56 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 4.8,
-        "confidence": 0.615,
+        "pattern": "ACCESS_CONTROL",
+        "score": 2.4,
+        "confidence": 0.444,
         "evidence": [
-          "if set(';/?@&=+$,').intersection(host): /     raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
+          "if set(';/?@&=+$,').intersection(host):",
+          "raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
         ],
         "reasons": [
           "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 1.7,
+        "confidence": 0.362,
+        "evidence": [
+          "if set(';/?@&=+$,').intersection(host):",
+          "raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
+        ],
+        "reasons": [
           "guard",
+          "raise",
           "string"
         ]
       },
       {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 3.0,
-        "confidence": 0.5,
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 1.6,
+        "confidence": 0.348,
         "evidence": [
-          "if set(';/?@&=+$,').intersection(host): /     raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
+          "if set(';/?@&=+$,').intersection(host):",
+          "raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
         ],
         "reasons": [
           "ast:If",
-          "guard"
+          "ast:Raise"
         ]
       },
       {
-        "pattern": "ACCESS_CONTROL",
-        "score": 1.2,
-        "confidence": 0.286,
+        "pattern": "RESOURCE_LIMIT",
+        "score": 1.6,
+        "confidence": 0.348,
         "evidence": [
-          "if set(';/?@&=+$,').intersection(host): /     raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
+          "if set(';/?@&=+$,').intersection(host):",
+          "raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
         ],
         "reasons": [
-          "ast:If"
+          "ast:If",
+          "ast:Raise"
         ]
       },
       {
@@ -1187,14 +1383,16 @@
         "score": 1.0,
         "confidence": 0.25,
         "evidence": [
-          "if set(';/?@&=+$,').intersection(host): /     raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
+          "if set(';/?@&=+$,').intersection(host):",
+          "raise SuspiciousOperation('Invalid HTTP_HOST header: %s' % host)"
         ],
         "reasons": [
-          "ast:If"
+          "ast:If",
+          "ast:Raise"
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "GENERIC_UNTRUSTED",
     "coverage": {
       "trigger_family": "GENERIC_UNTRUSTED",
@@ -1217,7 +1415,7 @@
         "authenticated": false,
         "trusted_origin": false,
         "guarded": false,
-        "validated": false,
+        "validated": true,
         "contained": false,
         "limited": false,
         "size": 0,
@@ -1268,17 +1466,42 @@
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
-      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= count max_count))\n         (not (<= size limit))\n         (not (<= depth max_depth))))",
+      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= size limit))\n         (not (<= depth max_depth))\n         (not (<= count max_count))))",
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 1,
+        "limit": 1,
+        "depth": 1,
+        "max_depth": 1,
+        "count": 2,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -1315,13 +1538,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": false,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": true,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -1351,54 +1599,16 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 51.0,
-        "confidence": 0.944,
-        "evidence": [
-          "if head[:3] == codecs.BOM_UTF8: /     return 'utf-8-sig'",
-          "if b'\\x00' not in head: /     return 'utf-8'",
-          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE): /     return 'utf-32'",
-          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE): /     return 'utf-16'",
-          "if len(head) == 4: /     if head[:3] == b'\\x00\\x00\\x00': /         return 'utf-32-be'",
-          "if head[::2] == b'\\x00\\x00': /     return 'utf-16-be'"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "comparison",
-          "call",
-          "advisory_prior:improper input validation"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 32.0,
-        "confidence": 0.914,
-        "evidence": [
-          "if head[:3] == codecs.BOM_UTF8: /     return 'utf-8-sig'",
-          "if b'\\x00' not in head: /     return 'utf-8'",
-          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE): /     return 'utf-32'",
-          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE): /     return 'utf-16'",
-          "if len(head) == 4: /     if head[:3] == b'\\x00\\x00\\x00': /         return 'utf-32-be'",
-          "if head[::2] == b'\\x00\\x00': /     return 'utf-16-be'"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "call"
-        ]
-      },
-      {
         "pattern": "PATH_CONTAINMENT",
-        "score": 17.2,
-        "confidence": 0.851,
+        "score": 13.5,
+        "confidence": 0.818,
         "evidence": [
-          "if head[:3] == codecs.BOM_UTF8: /     return 'utf-8-sig'",
-          "if b'\\x00' not in head: /     return 'utf-8'",
-          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE): /     return 'utf-32'",
-          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE): /     return 'utf-16'",
-          "if len(head) == 4: /     if head[:3] == b'\\x00\\x00\\x00': /         return 'utf-32-be'",
-          "if head[::2] == b'\\x00\\x00': /     return 'utf-16-be'"
+          "if head[:3] == codecs.BOM_UTF8:",
+          "if b'\\x00' not in head:",
+          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE):",
+          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE):",
+          "if len(head) == 4:",
+          "if head[:3] == b'\\x00\\x00\\x00':"
         ],
         "reasons": [
           "ast:If",
@@ -1407,31 +1617,50 @@
       },
       {
         "pattern": "ACCESS_CONTROL",
-        "score": 12.0,
-        "confidence": 0.8,
+        "score": 13.2,
+        "confidence": 0.815,
         "evidence": [
-          "if head[:3] == codecs.BOM_UTF8: /     return 'utf-8-sig'",
-          "if b'\\x00' not in head: /     return 'utf-8'",
-          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE): /     return 'utf-32'",
-          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE): /     return 'utf-16'",
-          "if len(head) == 4: /     if head[:3] == b'\\x00\\x00\\x00': /         return 'utf-32-be'",
-          "if head[::2] == b'\\x00\\x00': /     return 'utf-16-be'"
+          "if head[:3] == codecs.BOM_UTF8:",
+          "if b'\\x00' not in head:",
+          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE):",
+          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE):",
+          "if len(head) == 4:",
+          "if head[:3] == b'\\x00\\x00\\x00':"
         ],
         "reasons": [
           "ast:If"
         ]
       },
       {
-        "pattern": "DESERIALIZATION_GUARD",
-        "score": 10.0,
-        "confidence": 0.769,
+        "pattern": "INPUT_VALIDATION",
+        "score": 12.4,
+        "confidence": 0.805,
         "evidence": [
-          "if head[:3] == codecs.BOM_UTF8: /     return 'utf-8-sig'",
-          "if b'\\x00' not in head: /     return 'utf-8'",
-          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE): /     return 'utf-32'",
-          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE): /     return 'utf-16'",
-          "if len(head) == 4: /     if head[:3] == b'\\x00\\x00\\x00': /         return 'utf-32-be'",
-          "if head[::2] == b'\\x00\\x00': /     return 'utf-16-be'"
+          "if head[:3] == codecs.BOM_UTF8:",
+          "if b'\\x00' not in head:",
+          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE):",
+          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE):",
+          "if len(head) == 4:",
+          "if head[:3] == b'\\x00\\x00\\x00':"
+        ],
+        "reasons": [
+          "guard",
+          "comparison",
+          "call",
+          "advisory_prior:improper input validation"
+        ]
+      },
+      {
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 10.8,
+        "confidence": 0.783,
+        "evidence": [
+          "if head[:3] == codecs.BOM_UTF8:",
+          "if b'\\x00' not in head:",
+          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE):",
+          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE):",
+          "if len(head) == 4:",
+          "if head[:3] == b'\\x00\\x00\\x00':"
         ],
         "reasons": [
           "ast:If",
@@ -1440,27 +1669,44 @@
       },
       {
         "pattern": "RESOURCE_LIMIT",
-        "score": 9.6,
-        "confidence": 0.762,
+        "score": 10.4,
+        "confidence": 0.776,
         "evidence": [
-          "if head[:3] == codecs.BOM_UTF8: /     return 'utf-8-sig'",
-          "if b'\\x00' not in head: /     return 'utf-8'",
-          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE): /     return 'utf-32'",
-          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE): /     return 'utf-16'",
-          "if len(head) == 4: /     if head[:3] == b'\\x00\\x00\\x00': /         return 'utf-32-be'",
-          "if head[::2] == b'\\x00\\x00': /     return 'utf-16-be'"
+          "if head[:3] == codecs.BOM_UTF8:",
+          "if b'\\x00' not in head:",
+          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE):",
+          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE):",
+          "if len(head) == 4:",
+          "if head[:3] == b'\\x00\\x00\\x00':"
         ],
         "reasons": [
           "ast:If",
           "advisory_prior:denial of service,memory"
         ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 6.4,
+        "confidence": 0.681,
+        "evidence": [
+          "if head[:3] == codecs.BOM_UTF8:",
+          "if b'\\x00' not in head:",
+          "if head in (codecs.BOM_UTF32_BE, codecs.BOM_UTF32_LE):",
+          "if head[:2] in (codecs.BOM_UTF16_BE, codecs.BOM_UTF16_LE):",
+          "if len(head) == 4:",
+          "if head[:3] == b'\\x00\\x00\\x00':"
+        ],
+        "reasons": [
+          "guard",
+          "call"
+        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "PATH_CONTAINMENT",
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
-      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= size limit))\n         (not (<= depth max_depth))\n         (not (<= count max_count))))",
+      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= count max_count))\n         (not (<= size limit))\n         (not (<= depth max_depth))))",
       "guard_formula": "(and (<= size limit) limited)",
       "verdict": "UNCOVERED",
       "patch_effect": "INEFFECTIVE",
@@ -1482,9 +1728,9 @@
         "validated": false,
         "contained": false,
         "limited": true,
-        "size": 2,
+        "size": 1,
         "limit": 1,
-        "depth": 1,
+        "depth": 2,
         "max_depth": 1,
         "count": 1,
         "max_count": 1
@@ -1496,7 +1742,7 @@
       "notes": [
         "9 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 2, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] detect UTF encodings when loading json",
@@ -1526,11 +1772,11 @@
     "classifications": [
       {
         "pattern": "BOUNDARY_CHECK",
-        "score": 26.3,
-        "confidence": 0.898,
+        "score": 12.2,
+        "confidence": 0.803,
         "evidence": [
           "want = size - len(carry)",
-          "if carry: /     self._b64_carry = b\"\"",
+          "if carry:",
           "want = max(want, self._boundary_len)",
           "fresh = await self._read_chunk_from_length(want)",
           "self._read_bytes += len(fresh)",
@@ -1538,27 +1784,8 @@
         ],
         "reasons": [
           "call",
-          "ast:If",
           "guard",
           "comparison"
-        ]
-      },
-      {
-        "pattern": "INPUT_VALIDATION",
-        "score": 24.0,
-        "confidence": 0.889,
-        "evidence": [
-          "_NON_BASE64_BYTES = bytes(b for b in range(256) if b not in _BASE64_CHARS)",
-          "if carry: /     self._b64_carry = b\"\"",
-          "if not at_end and len(chunk) > size: /     self._b64_carry = chunk[size:]",
-          "if not remainder or at_end: /     return chunk",
-          "while left: /     cut -= 1",
-          "if chunk[cut] in _BASE64_CHARS: /     left -= 1"
-        ],
-        "reasons": [
-          "comparison",
-          "ast:If",
-          "guard"
         ]
       },
       {
@@ -1566,12 +1793,12 @@
         "score": 7.6,
         "confidence": 0.717,
         "evidence": [
-          "if carry: /     self._b64_carry = b\"\"",
+          "if carry:",
           "want = max(want, self._boundary_len)",
-          "if not at_end and len(chunk) > size: /     self._b64_carry = chunk[size:]",
-          "if not remainder or at_end: /     return chunk",
-          "if chunk[cut] in _BASE64_CHARS: /     left -= 1",
-          "if not cut: /     return chunk"
+          "if not at_end and len(chunk) > size:",
+          "if not remainder or at_end:",
+          "if chunk[cut] in _BASE64_CHARS:",
+          "if not cut:"
         ],
         "reasons": [
           "ast:If",
@@ -1581,34 +1808,34 @@
         ]
       },
       {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 6.6,
-        "confidence": 0.688,
-        "evidence": [
-          "_NON_BASE64_BYTES = bytes(b for b in range(256) if b not in _BASE64_CHARS)",
-          "if carry: /     self._b64_carry = b\"\"",
-          "if not at_end and len(chunk) > size: /     self._b64_carry = chunk[size:]",
-          "if not remainder or at_end: /     return chunk",
-          "if chunk[cut] in _BASE64_CHARS: /     left -= 1",
-          "if not cut: /     return chunk"
-        ],
-        "reasons": [
-          "comparison",
-          "ast:If"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
         "score": 6.0,
         "confidence": 0.667,
         "evidence": [
-          "if carry: /     self._b64_carry = b\"\"",
-          "if not at_end and len(chunk) > size: /     self._b64_carry = chunk[size:]",
-          "if not remainder or at_end: /     return chunk",
-          "if chunk[cut] in _BASE64_CHARS: /     left -= 1",
-          "if not cut: /     return chunk"
+          "if carry:",
+          "if not at_end and len(chunk) > size:",
+          "if not remainder or at_end:",
+          "if chunk[cut] in _BASE64_CHARS:",
+          "if not cut:"
         ],
         "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 4.1,
+        "confidence": 0.577,
+        "evidence": [
+          "_NON_BASE64_BYTES = bytes(b for b in range(256) if b not in _BASE64_CHARS)",
+          "if carry:",
+          "if not at_end and len(chunk) > size:",
+          "if not remainder or at_end:",
+          "if chunk[cut] in _BASE64_CHARS:",
+          "if not cut:"
+        ],
+        "reasons": [
+          "comparison",
           "ast:If"
         ]
       },
@@ -1617,14 +1844,31 @@
         "score": 4.0,
         "confidence": 0.571,
         "evidence": [
-          "if carry: /     self._b64_carry = b\"\"",
-          "if not at_end and len(chunk) > size: /     self._b64_carry = chunk[size:]",
-          "if not remainder or at_end: /     return chunk",
-          "if chunk[cut] in _BASE64_CHARS: /     left -= 1",
-          "if not cut: /     return chunk"
+          "if carry:",
+          "if not at_end and len(chunk) > size:",
+          "if not remainder or at_end:",
+          "if chunk[cut] in _BASE64_CHARS:",
+          "if not cut:"
         ],
         "reasons": [
           "ast:If"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 3.6,
+        "confidence": 0.545,
+        "evidence": [
+          "_NON_BASE64_BYTES = bytes(b for b in range(256) if b not in _BASE64_CHARS)",
+          "if carry:",
+          "if not at_end and len(chunk) > size:",
+          "if not remainder or at_end:",
+          "while left:",
+          "if chunk[cut] in _BASE64_CHARS:"
+        ],
+        "reasons": [
+          "comparison",
+          "guard"
         ]
       },
       {
@@ -1644,7 +1888,7 @@
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
-      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= size limit))\n         (not (<= count max_count))\n         (not (<= depth max_depth))))",
+      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= count max_count))\n         (not (<= size limit))\n         (not (<= depth max_depth))))",
       "guard_formula": "(and (<= size limit) limited)",
       "verdict": "UNCOVERED",
       "patch_effect": "INEFFECTIVE",
@@ -1666,9 +1910,9 @@
         "validated": false,
         "contained": false,
         "limited": true,
-        "size": 2,
+        "size": 1,
         "limit": 1,
-        "depth": 1,
+        "depth": 2,
         "max_depth": 1,
         "count": 1,
         "max_count": 1
@@ -1680,7 +1924,7 @@
       "notes": [
         "5 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 2, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] Fix multipart base64 edge cases (#13509)",
@@ -1736,7 +1980,7 @@
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
-      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= size limit))\n         (not (<= depth max_depth))\n         (not (<= count max_count))))",
+      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= count max_count))\n         (not (<= depth max_depth))\n         (not (<= size limit))))",
       "guard_formula": "validated",
       "verdict": "UNCOVERED",
       "patch_effect": "INEFFECTIVE",
@@ -1755,12 +1999,12 @@
         "authenticated": false,
         "trusted_origin": false,
         "guarded": false,
-        "validated": false,
+        "validated": true,
         "contained": false,
         "limited": false,
-        "size": 2,
+        "size": 1,
         "limit": 1,
-        "depth": 1,
+        "depth": 2,
         "max_depth": 1,
         "count": 1,
         "max_count": 1
@@ -1771,7 +2015,7 @@
       "differential_checked": true,
       "notes": [
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 2, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] [PR #9852/249855a backport][3.10] Fix system routes polluting",
@@ -1805,13 +2049,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": false,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": true,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -1846,13 +2115,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": false,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": true,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -1883,28 +2177,15 @@
     "classifications": [
       {
         "pattern": "INPUT_VALIDATION",
-        "score": 5.1,
-        "confidence": 0.63,
+        "score": 2.1,
+        "confidence": 0.412,
         "evidence": [
           "raise HTTPInputError(\"Invalid query string: %s\" % e) from e"
         ],
         "reasons": [
-          "ast:Raise",
           "raise",
           "string",
           "advisory_prior:invalid"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 2.0,
-        "confidence": 0.4,
-        "evidence": [
-          "raise HTTPInputError(\"Invalid query string: %s\" % e) from e"
-        ],
-        "reasons": [
-          "ast:Raise",
-          "raise"
         ]
       },
       {
@@ -1917,17 +2198,6 @@
         "reasons": [
           "ast:Raise",
           "advisory_prior:privilege,authentication"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 1.0,
-        "confidence": 0.25,
-        "evidence": [
-          "raise HTTPInputError(\"Invalid query string: %s\" % e) from e"
-        ],
-        "reasons": [
-          "ast:Raise"
         ]
       },
       {
@@ -1955,7 +2225,7 @@
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "RESOURCE_LIMIT",
     "trigger_family": "WEAK_CRYPTO",
     "coverage": {
       "trigger_family": "WEAK_CRYPTO",
@@ -1978,7 +2248,7 @@
         "authenticated": false,
         "trusted_origin": false,
         "guarded": false,
-        "validated": false,
+        "validated": true,
         "contained": false,
         "limited": false,
         "size": 0,
@@ -2023,94 +2293,110 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 14.8,
-        "confidence": 0.831,
-        "evidence": [
-          "if field is not None: /     has_substitution = True",
-          "unchanged = _scheme_and_netloc(to_url) == (scheme, netloc)",
-          "if has_substitution and scheme in (\"http\", \"https\") and not netloc: /     unchanged = False",
-          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url): /     raise HTTPError(400, \"Redirect URL contains invalid characters\")"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "comparison",
-          "string"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 9.0,
-        "confidence": 0.75,
-        "evidence": [
-          "if field is not None: /     has_substitution = True",
-          "if has_substitution and scheme in (\"http\", \"https\") and not netloc: /     unchanged = False",
-          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url): /     raise HTTPError(400, \"Redirect URL contains invalid characters\")"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 4.6,
-        "confidence": 0.605,
-        "evidence": [
-          "if field is not None: /     has_substitution = True",
-          "unchanged = _scheme_and_netloc(to_url) == (scheme, netloc)",
-          "if has_substitution and scheme in (\"http\", \"https\") and not netloc: /     unchanged = False",
-          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url): /     raise HTTPError(400, \"Redirect URL contains invalid characters\")"
-        ],
-        "reasons": [
-          "ast:If",
-          "comparison"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
-        "score": 5.3,
-        "confidence": 0.639,
+        "score": 7.7,
+        "confidence": 0.72,
         "evidence": [
-          "if field is not None: /     has_substitution = True",
-          "if has_substitution and scheme in (\"http\", \"https\") and not netloc: /     unchanged = False",
-          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url): /     raise HTTPError(400, \"Redirect URL contains invalid characters\")"
+          "if field is not None:",
+          "if self.request.query_arguments:",
+          "if has_substitution and scheme in (\"http\", \"https\") and not netloc:",
+          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url):",
+          "raise HTTPError(400, \"Redirect URL contains invalid characters\")"
         ],
         "reasons": [
           "ast:If",
+          "ast:Raise",
           "string",
           "advisory_prior:open redirect"
         ]
       },
       {
-        "pattern": "DESERIALIZATION_GUARD",
-        "score": 2.4,
-        "confidence": 0.444,
+        "pattern": "INPUT_VALIDATION",
+        "score": 4.1,
+        "confidence": 0.577,
         "evidence": [
-          "if field is not None: /     has_substitution = True",
-          "if has_substitution and scheme in (\"http\", \"https\") and not netloc: /     unchanged = False",
-          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url): /     raise HTTPError(400, \"Redirect URL contains invalid characters\")"
+          "if field is not None:",
+          "if self.request.query_arguments:",
+          "unchanged = _scheme_and_netloc(to_url) == (scheme, netloc)",
+          "if has_substitution and scheme in (\"http\", \"https\") and not netloc:",
+          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url):",
+          "raise HTTPError(400, \"Redirect URL contains invalid characters\")"
         ],
         "reasons": [
-          "ast:If"
+          "guard",
+          "comparison",
+          "raise",
+          "string"
+        ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 4.1,
+        "confidence": 0.577,
+        "evidence": [
+          "if field is not None:",
+          "if self.request.query_arguments:",
+          "unchanged = _scheme_and_netloc(to_url) == (scheme, netloc)",
+          "if has_substitution and scheme in (\"http\", \"https\") and not netloc:",
+          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url):",
+          "raise HTTPError(400, \"Redirect URL contains invalid characters\")"
+        ],
+        "reasons": [
+          "ast:If",
+          "comparison",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 4.0,
+        "confidence": 0.571,
+        "evidence": [
+          "if field is not None:",
+          "if self.request.query_arguments:",
+          "if has_substitution and scheme in (\"http\", \"https\") and not netloc:",
+          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url):",
+          "raise HTTPError(400, \"Redirect URL contains invalid characters\")"
+        ],
+        "reasons": [
+          "ast:If",
+          "ast:Raise"
         ]
       },
       {
         "pattern": "RESOURCE_LIMIT",
-        "score": 2.4,
-        "confidence": 0.444,
+        "score": 4.0,
+        "confidence": 0.571,
         "evidence": [
-          "if field is not None: /     has_substitution = True",
-          "if has_substitution and scheme in (\"http\", \"https\") and not netloc: /     unchanged = False",
-          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url): /     raise HTTPError(400, \"Redirect URL contains invalid characters\")"
+          "if field is not None:",
+          "if self.request.query_arguments:",
+          "if has_substitution and scheme in (\"http\", \"https\") and not netloc:",
+          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url):",
+          "raise HTTPError(400, \"Redirect URL contains invalid characters\")"
         ],
         "reasons": [
-          "ast:If"
+          "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 2.1,
+        "confidence": 0.412,
+        "evidence": [
+          "if field is not None:",
+          "if self.request.query_arguments:",
+          "if has_substitution and scheme in (\"http\", \"https\") and not netloc:",
+          "if httputil._FORBIDDEN_HEADER_CHARS_RE.search(to_url):",
+          "raise HTTPError(400, \"Redirect URL contains invalid characters\")"
+        ],
+        "reasons": [
+          "guard",
+          "raise"
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "AUTH_BYPASS",
     "coverage": {
       "trigger_family": "AUTH_BYPASS",
@@ -2125,7 +2411,7 @@
         "outside_root": false,
         "special_device": false,
         "escaped": false,
-        "forbidden_attr": true,
+        "forbidden_attr": false,
         "sandbox_bypass": false,
         "unsafe_loader": false,
         "weak_prng": false,
@@ -2180,56 +2466,58 @@
     "classifications": [
       {
         "pattern": "BOUNDARY_CHECK",
-        "score": 6.7,
-        "confidence": 0.691,
+        "score": 4.5,
+        "confidence": 0.6,
         "evidence": [
           "self._max_mem_size = getattr(self.file, \"_max_size\", 0)",
+          "if not self._in_memory:",
           "return bool(future_size > self._max_mem_size) if self._max_mem_size else False",
           "new_data_len = len(data)",
-          "if self._will_roll(new_data_len): /     self.file.write(data)"
+          "if self._will_roll(new_data_len):"
         ],
         "reasons": [
           "string",
+          "guard",
           "comparison",
-          "call",
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
-        "pattern": "INPUT_VALIDATION",
-        "score": 4.0,
-        "confidence": 0.571,
-        "evidence": [
-          "if self._will_roll(new_data_len): /     self.file.write(data)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
+          "call"
         ]
       },
       {
         "pattern": "RESOURCE_LIMIT",
-        "score": 3.9,
-        "confidence": 0.565,
+        "score": 4.7,
+        "confidence": 0.61,
         "evidence": [
           "self._max_mem_size = getattr(self.file, \"_max_size\", 0)",
+          "if not self._in_memory:",
           "return bool(future_size > self._max_mem_size) if self._max_mem_size else False",
-          "if self._will_roll(new_data_len): /     self.file.write(data)"
+          "if self._will_roll(new_data_len):"
         ],
         "reasons": [
           "string",
-          "comparison",
           "ast:If",
+          "comparison",
           "advisory_prior:memory"
         ]
       },
       {
         "pattern": "ACCESS_CONTROL",
-        "score": 1.2,
-        "confidence": 0.286,
+        "score": 2.4,
+        "confidence": 0.444,
         "evidence": [
-          "if self._will_roll(new_data_len): /     self.file.write(data)"
+          "if not self._in_memory:",
+          "if self._will_roll(new_data_len):"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 1.6,
+        "confidence": 0.348,
+        "evidence": [
+          "if not self._in_memory:",
+          "if self._will_roll(new_data_len):"
         ],
         "reasons": [
           "ast:If"
@@ -2240,14 +2528,15 @@
         "score": 1.0,
         "confidence": 0.25,
         "evidence": [
-          "if self._will_roll(new_data_len): /     self.file.write(data)"
+          "if not self._in_memory:",
+          "if self._will_roll(new_data_len):"
         ],
         "reasons": [
           "ast:If"
         ]
       }
     ],
-    "primary_pattern": "BOUNDARY_CHECK",
+    "primary_pattern": "RESOURCE_LIMIT",
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
@@ -2273,9 +2562,9 @@
         "validated": false,
         "contained": false,
         "limited": true,
-        "size": 2,
+        "size": 1,
         "limit": 1,
-        "depth": 1,
+        "depth": 2,
         "max_depth": 1,
         "count": 1,
         "max_count": 1
@@ -2287,7 +2576,7 @@
       "notes": [
         "2 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 2, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] Make UploadFile check for future rollover (#2962)",
@@ -2316,88 +2605,104 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 9.0,
-        "confidence": 0.75,
+        "pattern": "ACCESS_CONTROL",
+        "score": 8.4,
+        "confidence": 0.737,
         "evidence": [
-          "if self._current_part.file is None: /     self._current_part.data += message_bytes",
-          "if field == b\"content-disposition\": /     self._current_part.content_disposition = self._current_partial_header_value"
+          "if self._current_part.file is None:",
+          "if field == b\"content-disposition\":",
+          "if self._current_files > self.max_files:",
+          "if self._current_fields > self.max_fields:",
+          "assert part.file  # for type checkers"
         ],
         "reasons": [
           "ast:If",
+          "ast:Assert"
+        ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 6.4,
+        "confidence": 0.681,
+        "evidence": [
+          "if self._current_part.file is None:",
+          "if field == b\"content-disposition\":",
+          "if self._current_files > self.max_files:",
+          "if self._current_fields > self.max_fields:",
+          "assert part.file  # for type checkers"
+        ],
+        "reasons": [
           "guard",
           "comparison"
         ]
       },
       {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 6.0,
-        "confidence": 0.667,
+        "pattern": "RESOURCE_LIMIT",
+        "score": 8.0,
+        "confidence": 0.727,
         "evidence": [
-          "if self._current_part.file is None: /     self._current_part.data += message_bytes",
-          "if field == b\"content-disposition\": /     self._current_part.content_disposition = self._current_partial_header_value"
+          "if self._current_part.file is None:",
+          "if field == b\"content-disposition\":",
+          "if self._current_files > self.max_files:",
+          "if self._current_fields > self.max_fields:"
         ],
         "reasons": [
           "ast:If",
-          "guard"
+          "comparison",
+          "advisory_prior:denial of service,memory"
+        ]
+      },
+      {
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 4.0,
+        "confidence": 0.571,
+        "evidence": [
+          "if self._current_part.file is None:",
+          "if field == b\"content-disposition\":",
+          "if self._current_files > self.max_files:",
+          "if self._current_fields > self.max_fields:"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 3.4,
+        "confidence": 0.531,
+        "evidence": [
+          "if self._current_part.file is None:",
+          "if field == b\"content-disposition\":",
+          "if self._current_files > self.max_files:",
+          "if self._current_fields > self.max_fields:",
+          "assert part.file  # for type checkers"
+        ],
+        "reasons": [
+          "guard",
+          "comparison"
         ]
       },
       {
         "pattern": "PATH_CONTAINMENT",
-        "score": 2.8,
-        "confidence": 0.483,
+        "score": 3.3,
+        "confidence": 0.524,
         "evidence": [
-          "if self._current_part.file is None: /     self._current_part.data += message_bytes",
-          "if field == b\"content-disposition\": /     self._current_part.content_disposition = self._current_partial_header_value"
+          "if self._current_part.file is None:",
+          "if field == b\"content-disposition\":",
+          "if self._current_files > self.max_files:",
+          "if self._current_fields > self.max_fields:"
         ],
         "reasons": [
           "ast:If",
           "comparison"
         ]
-      },
-      {
-        "pattern": "ACCESS_CONTROL",
-        "score": 2.4,
-        "confidence": 0.444,
-        "evidence": [
-          "if self._current_part.file is None: /     self._current_part.data += message_bytes",
-          "if field == b\"content-disposition\": /     self._current_part.content_disposition = self._current_partial_header_value"
-        ],
-        "reasons": [
-          "ast:If"
-        ]
-      },
-      {
-        "pattern": "DESERIALIZATION_GUARD",
-        "score": 1.6,
-        "confidence": 0.348,
-        "evidence": [
-          "if self._current_part.file is None: /     self._current_part.data += message_bytes",
-          "if field == b\"content-disposition\": /     self._current_part.content_disposition = self._current_partial_header_value"
-        ],
-        "reasons": [
-          "ast:If"
-        ]
-      },
-      {
-        "pattern": "RESOURCE_LIMIT",
-        "score": 3.2,
-        "confidence": 0.516,
-        "evidence": [
-          "if self._current_part.file is None: /     self._current_part.data += message_bytes",
-          "if field == b\"content-disposition\": /     self._current_part.content_disposition = self._current_partial_header_value"
-        ],
-        "reasons": [
-          "ast:If",
-          "advisory_prior:denial of service,memory"
-        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "RESOURCE_EXHAUSTION",
     "coverage": {
       "trigger_family": "RESOURCE_EXHAUSTION",
-      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= depth max_depth))\n         (not (<= count max_count))\n         (not (<= size limit))))",
+      "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (or (not (<= count max_count))\n         (not (<= depth max_depth))\n         (not (<= size limit))))",
       "guard_formula": "(and (<= size limit) limited)",
       "verdict": "UNCOVERED",
       "patch_effect": "INEFFECTIVE",
@@ -2419,11 +2724,11 @@
         "validated": false,
         "contained": false,
         "limited": true,
-        "size": 2,
+        "size": 1,
         "limit": 1,
         "depth": 1,
         "max_depth": 1,
-        "count": 1,
+        "count": 2,
         "max_count": 1
       },
       "modeled_guards": 2,
@@ -2433,7 +2738,7 @@
       "notes": [
         "7 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
-        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 2, 'limit': 1})"
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] Merge pull request from GHSA-74m5-2c7w-9w3x",
@@ -2462,36 +2767,11 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 5.0,
-        "confidence": 0.625,
-        "evidence": [
-          "if '@import' in style: /     return True"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "comparison"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 3.0,
-        "confidence": 0.5,
-        "evidence": [
-          "if '@import' in style: /     return True"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
         "pattern": "PATH_CONTAINMENT",
-        "score": 1.8,
-        "confidence": 0.375,
+        "score": 1.3,
+        "confidence": 0.302,
         "evidence": [
-          "if '@import' in style: /     return True"
+          "if '@import' in style:"
         ],
         "reasons": [
           "ast:If",
@@ -2503,22 +2783,58 @@
         "score": 1.2,
         "confidence": 0.286,
         "evidence": [
-          "if '@import' in style: /     return True"
+          "if '@import' in style:"
         ],
         "reasons": [
           "ast:If"
         ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 1.0,
+        "confidence": 0.25,
+        "evidence": [
+          "if '@import' in style:"
+        ],
+        "reasons": [
+          "guard",
+          "comparison"
+        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "PATH_CONTAINMENT",
     "trigger_family": "XSS_INJECTION",
     "coverage": {
       "trigger_family": "XSS_INJECTION",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (not escaped))",
       "guard_formula": "true",
-      "verdict": "PARTIAL_COVERED",
-      "patch_effect": "PARTIAL",
-      "counterexample": {},
+      "verdict": "INCONCLUSIVE",
+      "patch_effect": "INCONCLUSIVE",
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 1,
       "pre_patch_satisfiable": true,
@@ -2526,8 +2842,8 @@
       "notes": [
         "no guard could be translated into the symbolic model",
         "1 guard(s) outside the symbolic abstraction; coverage conservative",
-        "compiled guards block the modeled trigger, but unmodeled guards remain",
-        "negative control sat; positive control partial due to unmodeled guards"
+        "residual trigger remains satisfiable under compiled guards",
+        "negative control sat; no analyzable guard in added lines"
       ]
     },
     "commit_subject": "ATCH] Cleaner: Prevent \"@import\" from re-occurring in the CSS after",
@@ -2574,18 +2890,41 @@
       "trigger_family": "XSS_INJECTION",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (not escaped))",
       "guard_formula": "true",
-      "verdict": "PARTIAL_COVERED",
-      "patch_effect": "PARTIAL",
-      "counterexample": {},
+      "verdict": "INCONCLUSIVE",
+      "patch_effect": "INCONCLUSIVE",
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
-      "unmodeled_guards": 3,
+      "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
-        "3 guard(s) outside the symbolic abstraction; coverage conservative",
-        "compiled guards block the modeled trigger, but unmodeled guards remain",
-        "negative control sat; positive control partial due to unmodeled guards"
+        "residual trigger remains satisfiable under compiled guards",
+        "negative control sat; no analyzable guard in added lines"
       ]
     },
     "commit_subject": "ATCH 1/4] Fix: make the cleaner also remove javascript URLs that",
@@ -2615,40 +2954,70 @@
     "classifications": [
       {
         "pattern": "INPUT_VALIDATION",
-        "score": 6.0,
-        "confidence": 0.667,
+        "score": 2.9,
+        "confidence": 0.492,
         "evidence": [
-          "if not filename.startswith(str(tmpdir)): /     raise ValueError(f\"Invalid filename {filename}\")"
+          "if not filename.startswith(str(tmpdir)):",
+          "raise ValueError(f\"Invalid filename {filename}\")"
         ],
         "reasons": [
-          "ast:If",
           "guard",
           "call",
+          "raise",
           "string"
         ]
       },
       {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 4.0,
-        "confidence": 0.571,
+        "pattern": "ACCESS_CONTROL",
+        "score": 2.4,
+        "confidence": 0.444,
         "evidence": [
-          "if not filename.startswith(str(tmpdir)): /     raise ValueError(f\"Invalid filename {filename}\")"
+          "if not filename.startswith(str(tmpdir)):",
+          "raise ValueError(f\"Invalid filename {filename}\")"
         ],
         "reasons": [
           "ast:If",
-          "guard",
-          "call"
+          "ast:Raise"
         ]
       },
       {
-        "pattern": "ACCESS_CONTROL",
-        "score": 1.2,
-        "confidence": 0.286,
+        "pattern": "BOUNDARY_CHECK",
+        "score": 1.9,
+        "confidence": 0.388,
         "evidence": [
-          "if not filename.startswith(str(tmpdir)): /     raise ValueError(f\"Invalid filename {filename}\")"
+          "if not filename.startswith(str(tmpdir)):",
+          "raise ValueError(f\"Invalid filename {filename}\")"
         ],
         "reasons": [
-          "ast:If"
+          "guard",
+          "call",
+          "raise"
+        ]
+      },
+      {
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 1.6,
+        "confidence": 0.348,
+        "evidence": [
+          "if not filename.startswith(str(tmpdir)):",
+          "raise ValueError(f\"Invalid filename {filename}\")"
+        ],
+        "reasons": [
+          "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "RESOURCE_LIMIT",
+        "score": 1.6,
+        "confidence": 0.348,
+        "evidence": [
+          "if not filename.startswith(str(tmpdir)):",
+          "raise ValueError(f\"Invalid filename {filename}\")"
+        ],
+        "reasons": [
+          "ast:If",
+          "ast:Raise"
         ]
       },
       {
@@ -2656,10 +3025,12 @@
         "score": 2.6,
         "confidence": 0.464,
         "evidence": [
-          "if not filename.startswith(str(tmpdir)): /     raise ValueError(f\"Invalid filename {filename}\")"
+          "if not filename.startswith(str(tmpdir)):",
+          "raise ValueError(f\"Invalid filename {filename}\")"
         ],
         "reasons": [
           "ast:If",
+          "ast:Raise",
           "advisory_prior:path traversal,arbitrary file"
         ]
       }
@@ -2687,7 +3058,7 @@
         "authenticated": false,
         "trusted_origin": false,
         "guarded": false,
-        "validated": false,
+        "validated": true,
         "contained": false,
         "limited": false,
         "size": 0,
@@ -2739,13 +3110,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -2781,52 +3177,12 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 9.0,
-        "confidence": 0.75,
-        "evidence": [
-          "if ptype == MSG_GLOBAL_REQUEST: /     reply.add_byte(cMSG_REQUEST_FAILURE)",
-          "if error_msg: /     self._send_message(error_msg)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "comparison"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 6.0,
-        "confidence": 0.667,
-        "evidence": [
-          "if ptype == MSG_GLOBAL_REQUEST: /     reply.add_byte(cMSG_REQUEST_FAILURE)",
-          "if error_msg: /     self._send_message(error_msg)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 2.8,
-        "confidence": 0.483,
-        "evidence": [
-          "if ptype == MSG_GLOBAL_REQUEST: /     reply.add_byte(cMSG_REQUEST_FAILURE)",
-          "if error_msg: /     self._send_message(error_msg)"
-        ],
-        "reasons": [
-          "ast:If",
-          "comparison"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
         "score": 3.2,
         "confidence": 0.516,
         "evidence": [
-          "if ptype == MSG_GLOBAL_REQUEST: /     reply.add_byte(cMSG_REQUEST_FAILURE)",
-          "if error_msg: /     self._send_message(error_msg)"
+          "if ptype == MSG_GLOBAL_REQUEST:",
+          "if error_msg:"
         ],
         "reasons": [
           "ast:If",
@@ -2834,12 +3190,25 @@
         ]
       },
       {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 1.8,
+        "confidence": 0.375,
+        "evidence": [
+          "if ptype == MSG_GLOBAL_REQUEST:",
+          "if error_msg:"
+        ],
+        "reasons": [
+          "ast:If",
+          "comparison"
+        ]
+      },
+      {
         "pattern": "DESERIALIZATION_GUARD",
         "score": 1.6,
         "confidence": 0.348,
         "evidence": [
-          "if ptype == MSG_GLOBAL_REQUEST: /     reply.add_byte(cMSG_REQUEST_FAILURE)",
-          "if error_msg: /     self._send_message(error_msg)"
+          "if ptype == MSG_GLOBAL_REQUEST:",
+          "if error_msg:"
         ],
         "reasons": [
           "ast:If"
@@ -2850,23 +3219,60 @@
         "score": 1.6,
         "confidence": 0.348,
         "evidence": [
-          "if ptype == MSG_GLOBAL_REQUEST: /     reply.add_byte(cMSG_REQUEST_FAILURE)",
-          "if error_msg: /     self._send_message(error_msg)"
+          "if ptype == MSG_GLOBAL_REQUEST:",
+          "if error_msg:"
         ],
         "reasons": [
           "ast:If"
         ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 1.4,
+        "confidence": 0.318,
+        "evidence": [
+          "if ptype == MSG_GLOBAL_REQUEST:",
+          "if error_msg:"
+        ],
+        "reasons": [
+          "guard",
+          "comparison"
+        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "AUTH_BYPASS",
     "coverage": {
       "trigger_family": "AUTH_BYPASS",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     reaches_sink\n     (not authenticated)\n     (not trusted_origin))",
       "guard_formula": "true",
-      "verdict": "PARTIAL_COVERED",
-      "patch_effect": "PARTIAL",
-      "counterexample": {},
+      "verdict": "INCONCLUSIVE",
+      "patch_effect": "INCONCLUSIVE",
+      "counterexample": {
+        "untrusted": false,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 5,
       "pre_patch_satisfiable": true,
@@ -2874,8 +3280,8 @@
       "notes": [
         "no guard could be translated into the symbolic model",
         "5 guard(s) outside the symbolic abstraction; coverage conservative",
-        "compiled guards block the modeled trigger, but unmodeled guards remain",
-        "negative control sat; positive control partial due to unmodeled guards"
+        "residual trigger remains satisfiable under compiled guards",
+        "negative control sat; no analyzable guard in added lines"
       ]
     },
     "commit_subject": "ATCH] Fixes CVE-2018-7750 / #1175",
@@ -2924,13 +3330,38 @@
       "guard_formula": "true",
       "verdict": "INCONCLUSIVE",
       "patch_effect": "INCONCLUSIVE",
-      "counterexample": {},
+      "counterexample": {
+        "untrusted": false,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": true,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
       "modeled_guards": 0,
       "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
         "no guard could be translated into the symbolic model",
+        "residual trigger remains satisfiable under compiled guards",
         "negative control sat; no analyzable guard in added lines"
       ]
     },
@@ -2960,71 +3391,69 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 4.8,
-        "confidence": 0.615,
-        "evidence": [
-          "if new_url.is_absolute_url: /     new_url._uri_reference = new_url._uri_reference.normalize()"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "advisory_prior:improper input validation"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 3.0,
-        "confidence": 0.5,
-        "evidence": [
-          "if new_url.is_absolute_url: /     new_url._uri_reference = new_url._uri_reference.normalize()"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
         "score": 1.2,
         "confidence": 0.286,
         "evidence": [
-          "if new_url.is_absolute_url: /     new_url._uri_reference = new_url._uri_reference.normalize()"
+          "if new_url.is_absolute_url:"
         ],
         "reasons": [
           "ast:If"
         ]
       },
       {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 1.0,
-        "confidence": 0.25,
+        "pattern": "INPUT_VALIDATION",
+        "score": 1.2,
+        "confidence": 0.286,
         "evidence": [
-          "if new_url.is_absolute_url: /     new_url._uri_reference = new_url._uri_reference.normalize()"
+          "if new_url.is_absolute_url:"
         ],
         "reasons": [
-          "ast:If"
+          "guard",
+          "advisory_prior:improper input validation"
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "GENERIC_UNTRUSTED",
     "coverage": {
       "trigger_family": "GENERIC_UNTRUSTED",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     untrusted\n     reaches_sink\n     (not guarded))",
-      "guard_formula": "true",
-      "verdict": "PARTIAL_COVERED",
-      "patch_effect": "PARTIAL",
-      "counterexample": {},
-      "modeled_guards": 0,
-      "unmodeled_guards": 1,
+      "guard_formula": "(not outside_root)",
+      "verdict": "UNCOVERED",
+      "patch_effect": "INEFFECTIVE",
+      "counterexample": {
+        "untrusted": true,
+        "reaches_sink": true,
+        "has_traversal": false,
+        "outside_root": false,
+        "special_device": false,
+        "escaped": false,
+        "forbidden_attr": false,
+        "sandbox_bypass": false,
+        "unsafe_loader": false,
+        "weak_prng": false,
+        "weak_crypto": false,
+        "authenticated": false,
+        "trusted_origin": false,
+        "guarded": false,
+        "validated": false,
+        "contained": false,
+        "limited": false,
+        "size": 0,
+        "limit": 1,
+        "depth": 0,
+        "max_depth": 1,
+        "count": 0,
+        "max_count": 1
+      },
+      "modeled_guards": 1,
+      "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
-        "no guard could be translated into the symbolic model",
-        "1 guard(s) outside the symbolic abstraction; coverage conservative",
-        "compiled guards block the modeled trigger, but unmodeled guards remain",
-        "negative control sat; positive control partial due to unmodeled guards"
+        "residual trigger remains satisfiable under compiled guards",
+        "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': False, 'unsafe_loader': False, 'size': 0, 'limit': 1})"
       ]
     },
     "commit_subject": "ATCH] Patch `copy_with` (#2185)",
@@ -3053,19 +3482,51 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 44.4,
-        "confidence": 0.937,
+        "pattern": "ACCESS_CONTROL",
+        "score": 13.2,
+        "confidence": 0.815,
         "evidence": [
-          "if doc: /     doc = inject_param_text(doc, {param: text for param in params})",
-          "if len(split_text) == 1: /     return text",
-          "if not firstline.startswith(\" \"): /     return firstline + \"\\n\" + textwrap.dedent(remaining)",
-          "if injectlines[0]: /     injectlines.insert(0, \"\")",
-          "while doclines: /     line = doclines.pop(0)",
-          "if to_inject is None: /     m = re.match(r\"(\\s+):param (?:\\\\\\*\\*?)?(.+?):\", line)"
+          "if element is not None and not reg.match(element):",
+          "if allow_coercion_to_text:",
+          "if doc:",
+          "if len(split_text) == 1:",
+          "if not firstline.startswith(\" \"):",
+          "if injectlines[0]:"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "RESOURCE_LIMIT",
+        "score": 10.4,
+        "confidence": 0.776,
+        "evidence": [
+          "if element is not None and not reg.match(element):",
+          "if allow_coercion_to_text:",
+          "if doc:",
+          "if len(split_text) == 1:",
+          "if not firstline.startswith(\" \"):",
+          "if injectlines[0]:"
         ],
         "reasons": [
           "ast:If",
+          "call"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 10.4,
+        "confidence": 0.776,
+        "evidence": [
+          "if element is not None and not reg.match(element):",
+          "if allow_coercion_to_text:",
+          "if doc:",
+          "if len(split_text) == 1:",
+          "if not firstline.startswith(\" \"):",
+          "if injectlines[0]:"
+        ],
+        "reasons": [
           "guard",
           "comparison",
           "call",
@@ -3074,33 +3535,32 @@
       },
       {
         "pattern": "BOUNDARY_CHECK",
-        "score": 32.5,
-        "confidence": 0.915,
+        "score": 8.8,
+        "confidence": 0.746,
         "evidence": [
-          "if doc: /     doc = inject_param_text(doc, {param: text for param in params})",
-          "if len(split_text) == 1: /     return text",
-          "if not firstline.startswith(\" \"): /     return firstline + \"\\n\" + textwrap.dedent(remaining)",
-          "if injectlines[0]: /     injectlines.insert(0, \"\")",
-          "inject_pos = blanks[min(pos, len(blanks) - 1)]",
-          "while doclines: /     line = doclines.pop(0)"
+          "if element is not None and not reg.match(element):",
+          "if allow_coercion_to_text:",
+          "if doc:",
+          "if len(split_text) == 1:",
+          "if not firstline.startswith(\" \"):",
+          "if injectlines[0]:"
         ],
         "reasons": [
-          "ast:If",
           "guard",
           "call"
         ]
       },
       {
-        "pattern": "ACCESS_CONTROL",
-        "score": 10.8,
-        "confidence": 0.783,
+        "pattern": "DESERIALIZATION_GUARD",
+        "score": 8.8,
+        "confidence": 0.746,
         "evidence": [
-          "if doc: /     doc = inject_param_text(doc, {param: text for param in params})",
-          "if len(split_text) == 1: /     return text",
-          "if not firstline.startswith(\" \"): /     return firstline + \"\\n\" + textwrap.dedent(remaining)",
-          "if injectlines[0]: /     injectlines.insert(0, \"\")",
-          "if to_inject is None: /     m = re.match(r\"(\\s+):param (?:\\\\\\*\\*?)?(.+?):\", line)",
-          "if m: /     param = m.group(2)"
+          "if element is not None and not reg.match(element):",
+          "if allow_coercion_to_text:",
+          "if doc:",
+          "if len(split_text) == 1:",
+          "if not firstline.startswith(\" \"):",
+          "if injectlines[0]:"
         ],
         "reasons": [
           "ast:If"
@@ -3108,15 +3568,15 @@
       },
       {
         "pattern": "PATH_CONTAINMENT",
-        "score": 10.6,
-        "confidence": 0.779,
+        "score": 7.1,
+        "confidence": 0.703,
         "evidence": [
-          "if doc: /     doc = inject_param_text(doc, {param: text for param in params})",
-          "if len(split_text) == 1: /     return text",
-          "if not firstline.startswith(\" \"): /     return firstline + \"\\n\" + textwrap.dedent(remaining)",
-          "if injectlines[0]: /     injectlines.insert(0, \"\")",
-          "if to_inject is None: /     m = re.match(r\"(\\s+):param (?:\\\\\\*\\*?)?(.+?):\", line)",
-          "if m: /     param = m.group(2)"
+          "if element is not None and not reg.match(element):",
+          "if allow_coercion_to_text:",
+          "if doc:",
+          "if len(split_text) == 1:",
+          "if not firstline.startswith(\" \"):",
+          "if injectlines[0]:"
         ],
         "reasons": [
           "ast:If",
@@ -3124,54 +3584,20 @@
         ]
       },
       {
-        "pattern": "RESOURCE_LIMIT",
-        "score": 8.8,
-        "confidence": 0.746,
-        "evidence": [
-          "if doc: /     doc = inject_param_text(doc, {param: text for param in params})",
-          "if len(split_text) == 1: /     return text",
-          "if not firstline.startswith(\" \"): /     return firstline + \"\\n\" + textwrap.dedent(remaining)",
-          "if injectlines[0]: /     injectlines.insert(0, \"\")",
-          "inject_pos = blanks[min(pos, len(blanks) - 1)]",
-          "if to_inject is None: /     m = re.match(r\"(\\s+):param (?:\\\\\\*\\*?)?(.+?):\", line)"
-        ],
-        "reasons": [
-          "ast:If",
-          "call"
-        ]
-      },
-      {
-        "pattern": "DESERIALIZATION_GUARD",
-        "score": 7.2,
-        "confidence": 0.706,
-        "evidence": [
-          "if doc: /     doc = inject_param_text(doc, {param: text for param in params})",
-          "if len(split_text) == 1: /     return text",
-          "if not firstline.startswith(\" \"): /     return firstline + \"\\n\" + textwrap.dedent(remaining)",
-          "if injectlines[0]: /     injectlines.insert(0, \"\")",
-          "if to_inject is None: /     m = re.match(r\"(\\s+):param (?:\\\\\\*\\*?)?(.+?):\", line)",
-          "if m: /     param = m.group(2)"
-        ],
-        "reasons": [
-          "ast:If"
-        ]
-      },
-      {
         "pattern": "ESCAPING_SANITIZATION",
-        "score": 3.2,
-        "confidence": 0.516,
+        "score": 2.4,
+        "confidence": 0.444,
         "evidence": [
           "name = name + \"%(expr)s\"",
           "\"explicitly declared with text(%(column)r), \"",
-          "\"or use %(literal_column)s(%(column)r) \"",
-          "\"explicitly declared as text(%(expr)r)\""
+          "\"or use %(literal_column)s(%(column)r) \""
         ],
         "reasons": [
           "string"
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "GENERIC_UNTRUSTED",
     "coverage": {
       "trigger_family": "GENERIC_UNTRUSTED",
@@ -3196,7 +3622,7 @@
         "guarded": false,
         "validated": true,
         "contained": false,
-        "limited": false,
+        "limited": true,
         "size": 1,
         "limit": 1,
         "depth": 0,
@@ -3205,11 +3631,11 @@
         "max_count": 1
       },
       "modeled_guards": 11,
-      "unmodeled_guards": 19,
+      "unmodeled_guards": 17,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
-        "19 guard(s) outside the symbolic abstraction; coverage conservative",
+        "17 guard(s) outside the symbolic abstraction; coverage conservative",
         "residual trigger remains satisfiable under compiled guards",
         "differential: residual counterexample exists after patch (e.g. size/state={'has_traversal': False, 'outside_root': False, 'escaped': True, 'unsafe_loader': False, 'size': 1, 'limit': 1})"
       ]
@@ -3240,59 +3666,14 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 16.8,
-        "confidence": 0.848,
-        "evidence": [
-          "if not self.dialect.use_binds_for_limits: /     max_row = sql.literal_column(\"%d\" % max_row)",
-          "if not self.dialect.use_binds_for_limits: /     offset_value = sql.literal_column(\"%d\" % offset_value)",
-          "if limit is not None: /     self._limit = util.asint(limit)",
-          "if offset is not None: /     self._offset = util.asint(offset)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "advisory_prior:injection"
-        ]
-      },
-      {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 12.0,
-        "confidence": 0.8,
-        "evidence": [
-          "if not self.dialect.use_binds_for_limits: /     max_row = sql.literal_column(\"%d\" % max_row)",
-          "if not self.dialect.use_binds_for_limits: /     offset_value = sql.literal_column(\"%d\" % offset_value)",
-          "if limit is not None: /     self._limit = util.asint(limit)",
-          "if offset is not None: /     self._offset = util.asint(offset)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard"
-        ]
-      },
-      {
         "pattern": "ACCESS_CONTROL",
-        "score": 4.8,
-        "confidence": 0.615,
+        "score": 6.0,
+        "confidence": 0.667,
         "evidence": [
-          "if not self.dialect.use_binds_for_limits: /     max_row = sql.literal_column(\"%d\" % max_row)",
-          "if not self.dialect.use_binds_for_limits: /     offset_value = sql.literal_column(\"%d\" % offset_value)",
-          "if limit is not None: /     self._limit = util.asint(limit)",
-          "if offset is not None: /     self._offset = util.asint(offset)"
-        ],
-        "reasons": [
-          "ast:If"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 4.0,
-        "confidence": 0.571,
-        "evidence": [
-          "if not self.dialect.use_binds_for_limits: /     max_row = sql.literal_column(\"%d\" % max_row)",
-          "if not self.dialect.use_binds_for_limits: /     offset_value = sql.literal_column(\"%d\" % offset_value)",
-          "if limit is not None: /     self._limit = util.asint(limit)",
-          "if offset is not None: /     self._offset = util.asint(offset)"
+          "if not self.dialect.use_binds_for_limits:",
+          "if limit is not None:",
+          "if offset is not None:",
+          "if value is None:"
         ],
         "reasons": [
           "ast:If"
@@ -3300,13 +3681,13 @@
       },
       {
         "pattern": "DESERIALIZATION_GUARD",
-        "score": 3.2,
-        "confidence": 0.516,
+        "score": 4.0,
+        "confidence": 0.571,
         "evidence": [
-          "if not self.dialect.use_binds_for_limits: /     max_row = sql.literal_column(\"%d\" % max_row)",
-          "if not self.dialect.use_binds_for_limits: /     offset_value = sql.literal_column(\"%d\" % offset_value)",
-          "if limit is not None: /     self._limit = util.asint(limit)",
-          "if offset is not None: /     self._offset = util.asint(offset)"
+          "if not self.dialect.use_binds_for_limits:",
+          "if limit is not None:",
+          "if offset is not None:",
+          "if value is None:"
         ],
         "reasons": [
           "ast:If"
@@ -3314,16 +3695,59 @@
       },
       {
         "pattern": "RESOURCE_LIMIT",
-        "score": 3.2,
-        "confidence": 0.516,
+        "score": 4.0,
+        "confidence": 0.571,
         "evidence": [
-          "if not self.dialect.use_binds_for_limits: /     max_row = sql.literal_column(\"%d\" % max_row)",
-          "if not self.dialect.use_binds_for_limits: /     offset_value = sql.literal_column(\"%d\" % offset_value)",
-          "if limit is not None: /     self._limit = util.asint(limit)",
-          "if offset is not None: /     self._offset = util.asint(offset)"
+          "if not self.dialect.use_binds_for_limits:",
+          "if limit is not None:",
+          "if offset is not None:",
+          "if value is None:"
         ],
         "reasons": [
           "ast:If"
+        ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 2.5,
+        "confidence": 0.455,
+        "evidence": [
+          "if not self.dialect.use_binds_for_limits:",
+          "if limit is not None:",
+          "if offset is not None:",
+          "if value is None:"
+        ],
+        "reasons": [
+          "ast:If"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 2.8,
+        "confidence": 0.483,
+        "evidence": [
+          "if not self.dialect.use_binds_for_limits:",
+          "if limit is not None:",
+          "if offset is not None:",
+          "if value is None:"
+        ],
+        "reasons": [
+          "guard",
+          "advisory_prior:injection"
+        ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 2.0,
+        "confidence": 0.4,
+        "evidence": [
+          "if not self.dialect.use_binds_for_limits:",
+          "if limit is not None:",
+          "if offset is not None:",
+          "if value is None:"
+        ],
+        "reasons": [
+          "guard"
         ]
       },
       {
@@ -3331,15 +3755,15 @@
         "score": 1.6,
         "confidence": 0.348,
         "evidence": [
-          "if not self.dialect.use_binds_for_limits: /     max_row = sql.literal_column(\"%d\" % max_row)",
-          "if not self.dialect.use_binds_for_limits: /     offset_value = sql.literal_column(\"%d\" % offset_value)"
+          "max_row = sql.literal_column(\"%d\" % max_row)",
+          "offset_value = sql.literal_column(\"%d\" % offset_value)"
         ],
         "reasons": [
           "string"
         ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "WEAK_CRYPTO",
     "coverage": {
       "trigger_family": "WEAK_CRYPTO",
@@ -3364,7 +3788,7 @@
         "guarded": false,
         "validated": false,
         "contained": false,
-        "limited": false,
+        "limited": true,
         "size": 1,
         "limit": 1,
         "depth": 0,
@@ -3372,7 +3796,7 @@
         "count": 0,
         "max_count": 1
       },
-      "modeled_guards": 12,
+      "modeled_guards": 2,
       "unmodeled_guards": 2,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
@@ -3408,80 +3832,49 @@
     },
     "classifications": [
       {
-        "pattern": "INPUT_VALIDATION",
-        "score": 18.7,
-        "confidence": 0.862,
+        "pattern": "ACCESS_CONTROL",
+        "score": 6.0,
+        "confidence": 0.667,
         "evidence": [
-          "if not exc: /     return None",
-          "if not isinstance(cls, type) or not issubclass(cls, BaseException): /     fake_exc_type = exc_type if exc_module is None else f'{exc_module}",
+          "if not exc:",
+          "if exc_module is None:",
+          "if not isinstance(cls, type) or not issubclass(cls, BaseException):",
           "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
-          "if isinstance(exc_msg, (tuple, list)): /     exc = cls(*exc_msg)"
+          "if isinstance(exc_msg, (tuple, list)):"
         ],
         "reasons": [
           "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 5.3,
+        "confidence": 0.639,
+        "evidence": [
+          "if not exc:",
+          "if exc_module is None:",
+          "if not isinstance(cls, type) or not issubclass(cls, BaseException):",
+          "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
+          "if isinstance(exc_msg, (tuple, list)):"
+        ],
+        "reasons": [
           "guard",
           "call",
-          "ast:Raise",
           "raise",
           "advisory_prior:injection"
         ]
       },
       {
-        "pattern": "BOUNDARY_CHECK",
-        "score": 11.0,
-        "confidence": 0.786,
-        "evidence": [
-          "if not exc: /     return None",
-          "if not isinstance(cls, type) or not issubclass(cls, BaseException): /     fake_exc_type = exc_type if exc_module is None else f'{exc_module}",
-          "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
-          "if isinstance(exc_msg, (tuple, list)): /     exc = cls(*exc_msg)"
-        ],
-        "reasons": [
-          "ast:If",
-          "guard",
-          "ast:Raise",
-          "raise"
-        ]
-      },
-      {
-        "pattern": "ACCESS_CONTROL",
+        "pattern": "DESERIALIZATION_GUARD",
         "score": 4.8,
         "confidence": 0.615,
         "evidence": [
-          "if not exc: /     return None",
-          "if not isinstance(cls, type) or not issubclass(cls, BaseException): /     fake_exc_type = exc_type if exc_module is None else f'{exc_module}",
+          "if not exc:",
+          "if exc_module is None:",
+          "if not isinstance(cls, type) or not issubclass(cls, BaseException):",
           "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
-          "if isinstance(exc_msg, (tuple, list)): /     exc = cls(*exc_msg)"
-        ],
-        "reasons": [
-          "ast:If",
-          "ast:Raise"
-        ]
-      },
-      {
-        "pattern": "PATH_CONTAINMENT",
-        "score": 4.0,
-        "confidence": 0.571,
-        "evidence": [
-          "if not exc: /     return None",
-          "if not isinstance(cls, type) or not issubclass(cls, BaseException): /     fake_exc_type = exc_type if exc_module is None else f'{exc_module}",
-          "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
-          "if isinstance(exc_msg, (tuple, list)): /     exc = cls(*exc_msg)"
-        ],
-        "reasons": [
-          "ast:If",
-          "ast:Raise"
-        ]
-      },
-      {
-        "pattern": "DESERIALIZATION_GUARD",
-        "score": 4.0,
-        "confidence": 0.571,
-        "evidence": [
-          "if not exc: /     return None",
-          "if not isinstance(cls, type) or not issubclass(cls, BaseException): /     fake_exc_type = exc_type if exc_module is None else f'{exc_module}",
-          "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
-          "if isinstance(exc_msg, (tuple, list)): /     exc = cls(*exc_msg)"
+          "if isinstance(exc_msg, (tuple, list)):"
         ],
         "reasons": [
           "ast:If",
@@ -3491,21 +3884,54 @@
       },
       {
         "pattern": "RESOURCE_LIMIT",
-        "score": 3.2,
-        "confidence": 0.516,
+        "score": 4.0,
+        "confidence": 0.571,
         "evidence": [
-          "if not exc: /     return None",
-          "if not isinstance(cls, type) or not issubclass(cls, BaseException): /     fake_exc_type = exc_type if exc_module is None else f'{exc_module}",
+          "if not exc:",
+          "if exc_module is None:",
+          "if not isinstance(cls, type) or not issubclass(cls, BaseException):",
           "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
-          "if isinstance(exc_msg, (tuple, list)): /     exc = cls(*exc_msg)"
+          "if isinstance(exc_msg, (tuple, list)):"
         ],
         "reasons": [
           "ast:If",
           "ast:Raise"
         ]
+      },
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 2.5,
+        "confidence": 0.455,
+        "evidence": [
+          "if not exc:",
+          "if exc_module is None:",
+          "if not isinstance(cls, type) or not issubclass(cls, BaseException):",
+          "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
+          "if isinstance(exc_msg, (tuple, list)):"
+        ],
+        "reasons": [
+          "ast:If",
+          "ast:Raise"
+        ]
+      },
+      {
+        "pattern": "BOUNDARY_CHECK",
+        "score": 2.1,
+        "confidence": 0.412,
+        "evidence": [
+          "if not exc:",
+          "if exc_module is None:",
+          "if not isinstance(cls, type) or not issubclass(cls, BaseException):",
+          "raise SecurityError( /     f\"Expected an exception class, got {fake_exc_type} with payload {exc_msg}\")",
+          "if isinstance(exc_msg, (tuple, list)):"
+        ],
+        "reasons": [
+          "guard",
+          "raise"
+        ]
       }
     ],
-    "primary_pattern": "INPUT_VALIDATION",
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "DESERIALIZATION",
     "coverage": {
       "trigger_family": "DESERIALIZATION",
@@ -3528,7 +3954,7 @@
         "authenticated": false,
         "trusted_origin": false,
         "guarded": false,
-        "validated": false,
+        "validated": true,
         "contained": false,
         "limited": false,
         "size": 0,
@@ -3574,25 +4000,60 @@
       "source_url": "https://github.com/celery/celery/commit/53514b158b743678d8993638be5920cd09ccc35c",
       "patch_subject": "ATCH] Root warning should use getuid not geteuid"
     },
-    "classifications": [],
-    "primary_pattern": "UNKNOWN",
+    "classifications": [
+      {
+        "pattern": "PATH_CONTAINMENT",
+        "score": 1.3,
+        "confidence": 0.302,
+        "evidence": [
+          "if getattr(os, \"getuid\", None) and os.getuid() == 0:"
+        ],
+        "reasons": [
+          "ast:If",
+          "comparison"
+        ]
+      },
+      {
+        "pattern": "ACCESS_CONTROL",
+        "score": 2.0,
+        "confidence": 0.4,
+        "evidence": [
+          "if getattr(os, \"getuid\", None) and os.getuid() == 0:"
+        ],
+        "reasons": [
+          "ast:If",
+          "advisory_prior:privilege"
+        ]
+      },
+      {
+        "pattern": "INPUT_VALIDATION",
+        "score": 1.0,
+        "confidence": 0.25,
+        "evidence": [
+          "if getattr(os, \"getuid\", None) and os.getuid() == 0:"
+        ],
+        "reasons": [
+          "guard",
+          "comparison"
+        ]
+      }
+    ],
+    "primary_pattern": "ACCESS_CONTROL",
     "trigger_family": "AUTH_BYPASS",
     "coverage": {
       "trigger_family": "AUTH_BYPASS",
       "trigger_formula": "(and (not (<= limit 0))\n     (not (<= max_depth 0))\n     (not (<= max_count 0))\n     reaches_sink\n     (not authenticated)\n     (not trusted_origin))",
-      "guard_formula": "true",
-      "verdict": "PARTIAL_COVERED",
-      "patch_effect": "PARTIAL",
+      "guard_formula": "(or authenticated trusted_origin)",
+      "verdict": "COVERED",
+      "patch_effect": "EFFECTIVE",
       "counterexample": {},
-      "modeled_guards": 0,
-      "unmodeled_guards": 1,
+      "modeled_guards": 1,
+      "unmodeled_guards": 0,
       "pre_patch_satisfiable": true,
       "differential_checked": true,
       "notes": [
-        "no guard could be translated into the symbolic model",
-        "1 guard(s) outside the symbolic abstraction; coverage conservative",
-        "compiled guards block the modeled trigger, but unmodeled guards remain",
-        "negative control sat; positive control partial due to unmodeled guards"
+        "compiled guards block the modeled trigger completely",
+        "differential OK: pre-patch trigger satisfiable, post-patch blocked"
       ]
     },
     "commit_subject": "ATCH] Root warning should use getuid not geteuid",

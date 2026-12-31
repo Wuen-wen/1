@@ -1,0 +1,45 @@
+{
+  "total_advisories": 35,
+  "packages": 18,
+  "pattern_distribution": {
+    "ACCESS_CONTROL": 14,
+    "UNKNOWN": 7,
+    "RESOURCE_LIMIT": 6,
+    "PATH_CONTAINMENT": 4,
+    "BOUNDARY_CHECK": 1,
+    "ESCAPING_SANITIZATION": 1,
+    "INPUT_VALIDATION": 1,
+    "CRYPTO_HARDENING": 1
+  },
+  "trigger_family_distribution": {
+    "RESOURCE_EXHAUSTION": 9,
+    "GENERIC_UNTRUSTED": 7,
+    "WEAK_CRYPTO": 7,
+    "AUTH_BYPASS": 6,
+    "XSS_INJECTION": 2,
+    "SANDBOX_ESCAPE": 1,
+    "SPECIAL_DEVICE": 1,
+    "PATH_TRAVERSAL": 1,
+    "DESERIALIZATION": 1
+  },
+  "verdict_distribution": {
+    "UNCOVERED": 18,
+    "INCONCLUSIVE": 13,
+    "PARTIAL_COVERED": 3,
+    "COVERED": 1
+  },
+  "patch_effect_distribution": {
+    "INEFFECTIVE": 18,
+    "INCONCLUSIVE": 13,
+    "PARTIAL": 3,
+    "EFFECTIVE": 1
+  },
+  "total_modeled_guards": 64,
+  "total_unmodeled_guards": 96,
+  "guard_translation_ratio": 0.4,
+  "modelable_patch_ratio": 0.6286,
+  "avg_added_source_lines": 23.66,
+  "avg_touched_source_files": 1.63,
+  "elapsed_seconds": 0.614,
+  "version": "1.9.0"
+}
