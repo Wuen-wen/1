@@ -1,6 +1,6 @@
 """Qwerty Patch Audit: security advisory fix-patch classification and coverage checking."""
 
-__version__ = "0.9.0"
+__version__ = "1.0.0"
 __all__ = ["__version__", "QwertyPatchAuditor"]
 
 
